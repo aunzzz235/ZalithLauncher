@@ -60,7 +60,7 @@ object BackgroundManager {
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
         backgroundView.setImageDrawable(
-            ContextCompat.getDrawable(context, R.color.background_app)
+            ContextCompat.getDrawable(context, if (backgroundType == BackgroundType.MAIN_MENU) R.drawable.z3_wallpaper else R.color.background_app)
         )
 
         val backgroundImage = getBackgroundImage(backgroundType) ?: run {
@@ -68,9 +68,11 @@ object BackgroundManager {
             return
         }
 
+        val width = backgroundView.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
+        val height = backgroundView.height.takeIf { it > 0 } ?: context.resources.displayMetrics.heightPixels
         Glide.with(context).load(backgroundImage)
-            .override(backgroundView.width, backgroundView.height)
-            .centerCrop()
+            .override(width.coerceIn(1, 2560), height.coerceIn(1, 2560))
+            .dontTransform()
             .into(CallbackDrawableImageViewTarget(backgroundView, callback))
     }
 

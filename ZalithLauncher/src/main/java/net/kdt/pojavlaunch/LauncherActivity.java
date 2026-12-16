@@ -129,6 +129,8 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            if (binding != null && f == getCurrentFragment()) updateZ3PageStyle(f);
+            if (mSettingsButtonWrapper == null) return;
             if (f instanceof MainMenuFragment) {
                 mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
             } else {
@@ -348,7 +350,7 @@ public class LauncherActivity extends BaseActivity {
     }
 
     public void applyZ3Orientation() {
-        int choice = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("orientation", 0);
+        int choice = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("orientation", 1);
         int requested = choice == 1 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : choice == 2 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
                 : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
@@ -358,6 +360,10 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        android.content.SharedPreferences z3 = getSharedPreferences("z3_ui", MODE_PRIVATE);
+        if (!z3.getBoolean("landscape_v5_initialized", false)) {
+            z3.edit().putInt("orientation", 1).putBoolean("landscape_v5_initialized", true).apply();
+        }
         applyZ3Orientation();
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -434,25 +440,49 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void installZ3Navigation() {
-        int[] ids = {R.id.z3_nav_home, R.id.z3_nav_versions, R.id.z3_nav_downloads, R.id.z3_nav_accounts, R.id.z3_nav_settings};
-        int[] icons = {R.drawable.ic_minecraft, R.drawable.ic_folder, R.drawable.ic_download, R.drawable.ic_about, R.drawable.ic_menu_settings};
-        int px = (int) (20 * getResources().getDisplayMetrics().density + 0.5f);
-        for (int i=0;i<ids.length;i++) {
-            android.widget.TextView tab = findViewById(ids[i]);
-            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(this, icons[i]);
-            if (icon != null) {
-                icon = icon.mutate();
-                icon.setBounds(0, 0, px, px);
-                icon.setTint(0xFF8BBEFF);
-                tab.setCompoundDrawables(null, icon, null, null);
-            }
+        android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
+        View rail = findViewById(R.id.z3_nav);
+        rail.setVisibility(prefs.getBoolean("sidebar_visible", true) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.z3_toggle_sidebar).setOnClickListener(v -> {
+            boolean show = rail.getVisibility() != View.VISIBLE;
+            rail.setVisibility(show ? View.VISIBLE : View.GONE);
+            prefs.edit().putBoolean("sidebar_visible", show).apply();
+        });
+        for(int id : new int[]{R.id.z3_nav_home,R.id.z3_nav_versions,R.id.z3_nav_downloads,R.id.z3_nav_accounts,R.id.z3_nav_controls,R.id.z3_nav_smart,R.id.z3_nav_files,R.id.z3_nav_settings,R.id.z3_nav_about}) {
+            View tab = findViewById(id);
+            if (android.os.Build.VERSION.SDK_INT >= 26) tab.setTooltipText(tab.getContentDescription());
         }
         findViewById(R.id.z3_nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
         findViewById(R.id.z3_nav_versions).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.class, com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.TAG, null));
         findViewById(R.id.z3_nav_downloads).setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
         findViewById(R.id.z3_nav_accounts).setOnClickListener(v -> openZ3Page(AccountFragment.class, AccountFragment.TAG, null));
+        findViewById(R.id.z3_nav_controls).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment.class, com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment.TAG, null));
+        findViewById(R.id.z3_nav_smart).setOnClickListener(v -> { if (ProgressKeeper.getTaskCount() == 0) com.movtery.zalithlauncher.ui.fragment.Z3SmartTools.show(this); });
+        findViewById(R.id.z3_nav_files).setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString(com.movtery.zalithlauncher.ui.fragment.FilesFragment.BUNDLE_LIST_PATH, com.movtery.zalithlauncher.utils.path.PathManager.DIR_GAME_HOME);
+            openZ3Page(com.movtery.zalithlauncher.ui.fragment.FilesFragment.class, com.movtery.zalithlauncher.ui.fragment.FilesFragment.TAG, args);
+        });
         findViewById(R.id.z3_nav_settings).setOnClickListener(v -> openZ3Page(SettingsFragment.class, SettingsFragment.TAG, null));
+        findViewById(R.id.z3_nav_about).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.AboutFragment.class, com.movtery.zalithlauncher.ui.fragment.AboutFragment.TAG, null));
+        updateZ3PageStyle(getCurrentFragment());
     }
+    private void updateZ3PageStyle(Fragment page) {
+        if (binding == null || page == null) return;
+        int selected = page instanceof MainMenuFragment ? R.id.z3_nav_home :
+                page instanceof AccountFragment ? R.id.z3_nav_accounts :
+                page instanceof DownloadFragment ? R.id.z3_nav_downloads :
+                page instanceof SettingsFragment ? R.id.z3_nav_settings :
+                page instanceof com.movtery.zalithlauncher.ui.fragment.VersionsListFragment ? R.id.z3_nav_versions :
+                page instanceof com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment ? R.id.z3_nav_controls :
+                page instanceof com.movtery.zalithlauncher.ui.fragment.FilesFragment ? R.id.z3_nav_files :
+                page instanceof com.movtery.zalithlauncher.ui.fragment.AboutFragment ? R.id.z3_nav_about : 0;
+        for (int id : new int[]{R.id.z3_nav_home,R.id.z3_nav_versions,R.id.z3_nav_downloads,R.id.z3_nav_accounts,R.id.z3_nav_controls,R.id.z3_nav_smart,R.id.z3_nav_files,R.id.z3_nav_settings,R.id.z3_nav_about}) {
+            View v = findViewById(id); if (v != null) v.setSelected(id == selected);
+        }
+        binding.containerFragment.setBackgroundColor(page instanceof MainMenuFragment ? android.graphics.Color.TRANSPARENT : ContextCompat.getColor(this, R.color.background_app));
+    }
+    public void refreshZ3Wallpaper() { if (binding != null) refreshBackground(); }
 
     private void processViews() {
         installZ3Navigation();
@@ -623,7 +653,11 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void refreshBackground() {
-        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, this::refreshTopBarColor);
+        android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
+        int fit = prefs.getInt("wallpaper_fit", 0);
+        binding.backgroundView.setScaleType(fit == 1 ? android.widget.ImageView.ScaleType.FIT_CENTER : fit == 2 ? android.widget.ImageView.ScaleType.FIT_XY : android.widget.ImageView.ScaleType.CENTER_CROP);
+        binding.backgroundView.setAlpha(Math.max(0.2f, Math.min(1f, prefs.getInt("wallpaper_brightness", 85) / 100f)));
+        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, ignored -> refreshTopBarColor(false));
     }
 
     private void refreshTopBarColor(boolean loadFromBackground) {

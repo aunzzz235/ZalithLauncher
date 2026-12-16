@@ -103,6 +103,12 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
         binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
         binding.customControlButton.setVisibility(View.GONE);
+        binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
+        binding.z3HomeMore.setOnClickListener(v -> {
+            final android.view.View[] actions = {binding.z3Downloads, binding.z3Mods, binding.z3Packs, binding.z3Resources, binding.z3Shaders, binding.z3Worlds, binding.rawPackButton, binding.installJarButton, binding.openMainDirButton, binding.shareLogsButton, binding.z3SmartTools, binding.customControlButton, binding.aboutButton};
+            String[] labels = {"Downloads", "Mods", "Modpacks", "Resource packs", "Shaders", "Worlds", "Import ZIP", "Run JAR installer", "File manager", "Share logs", "Smart Tools", "Controls", "About"};
+            new androidx.appcompat.app.AlertDialog.Builder(requireActivity()).setTitle(R.string.z3_more).setItems(labels, (dialog, which) -> actions[which].performClick()).setNegativeButton(android.R.string.cancel, null).show();
+        });
         binding.z3SmartTools.setOnClickListener(v -> {
             if (!isTaskRunning()) com.movtery.zalithlauncher.ui.fragment.Z3SmartTools.show(requireActivity());
         });

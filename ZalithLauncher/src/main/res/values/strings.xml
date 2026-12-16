@@ -714,4 +714,6 @@
     <string name="z3_nav_settings">Settings</string>
     <string name="z3_smart_tools">Smart Tools · RAM, Java, renderer and crash logs</string>
     <string name="z3_export_control">Export control</string>
+    <string name="z3_toggle_sidebar">Toggle sidebar</string>
+    <string name="z3_more">More tools</string>
 </resources>
