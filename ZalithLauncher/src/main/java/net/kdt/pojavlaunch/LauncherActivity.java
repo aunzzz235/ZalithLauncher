@@ -356,7 +356,9 @@ public class LauncherActivity extends BaseActivity {
 
     public void applyZ3Orientation() {
         int choice = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("orientation", 1);
-        int requested = choice == 1 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        int requested = binding != null && getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment
+                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                : choice == 1 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : choice == 2 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
                 : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
         if (getRequestedOrientation() != requested) setRequestedOrientation(requested);
@@ -490,6 +492,10 @@ public class LauncherActivity extends BaseActivity {
 
     private void updateZ3PageStyle(Fragment page) {
         if (binding == null || page == null) return;
+        boolean login = page instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
+        findViewById(R.id.top_layout).setVisibility(login ? View.GONE : View.VISIBLE);
+        findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", true) ? View.VISIBLE : View.GONE);
+        applyZ3Orientation();
         boolean home = page instanceof MainMenuFragment;
         View back = findViewById(R.id.z3_header_back);
         View homeButton = findViewById(R.id.z3_header_home);
