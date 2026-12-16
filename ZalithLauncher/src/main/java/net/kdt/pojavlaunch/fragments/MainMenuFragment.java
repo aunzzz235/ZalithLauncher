@@ -104,10 +104,41 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
         binding.customControlButton.setVisibility(View.GONE);
         binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
+        binding.playButton.setBackgroundResource(R.drawable.z3_play_button);
+        binding.playButton.setBackgroundTintList(null);
+        binding.playButton.setStateListAnimator(null);
+        binding.playButton.setTranslationZ(0);
         binding.z3HomeMore.setOnClickListener(v -> {
             final android.view.View[] actions = {binding.z3Downloads, binding.z3Mods, binding.z3Packs, binding.z3Resources, binding.z3Shaders, binding.z3Worlds, binding.rawPackButton, binding.installJarButton, binding.openMainDirButton, binding.shareLogsButton, binding.z3SmartTools, binding.customControlButton, binding.aboutButton};
             String[] labels = {"Downloads", "Mods", "Modpacks", "Resource packs", "Shaders", "Worlds", "Import ZIP", "Run JAR installer", "File manager", "Share logs", "Smart Tools", "Controls", "About"};
-            new androidx.appcompat.app.AlertDialog.Builder(requireActivity()).setTitle(R.string.z3_more).setItems(labels, (dialog, which) -> actions[which].performClick()).setNegativeButton(android.R.string.cancel, null).show();
+            android.content.Context context = requireActivity();
+            float density = context.getResources().getDisplayMetrics().density;
+            android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+            android.widget.LinearLayout panel = new android.widget.LinearLayout(context);
+            panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+            panel.setPadding((int)(12*density), (int)(8*density), (int)(12*density), (int)(8*density));
+            scroll.addView(panel);
+            androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme).setTitle(R.string.z3_more).setView(scroll).setNegativeButton(android.R.string.cancel, null).create();
+            for (int i = 0; i < labels.length; i += 2) {
+                android.widget.LinearLayout row = new android.widget.LinearLayout(context);
+                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                panel.addView(row);
+                for (int k = i; k < Math.min(i+2, labels.length); k++) {
+                    final int index = k;
+                    android.widget.TextView tile = new android.widget.TextView(context);
+                    tile.setText(labels[k]);
+                    tile.setTextColor(0xFFE6F0FF);
+                    tile.setTextSize(13);
+                    tile.setGravity(android.view.Gravity.CENTER);
+                    tile.setPadding(8, 4, 8, 4);
+                    tile.setBackgroundResource(R.drawable.z3_glass);
+                    android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, (int)(42*density), 1f);
+                    lp.setMargins((int)(4*density), (int)(4*density), (int)(4*density), (int)(4*density));
+                    row.addView(tile, lp);
+                    tile.setOnClickListener(item -> { dialog.dismiss(); actions[index].performClick(); });
+                }
+            }
+            dialog.show();
         });
         binding.z3SmartTools.setOnClickListener(v -> {
             if (!isTaskRunning()) com.movtery.zalithlauncher.ui.fragment.Z3SmartTools.show(requireActivity());

@@ -56,15 +56,16 @@ public class MicrosoftLoginFragment extends BaseFragment {
     private void setWebViewSettings() {
         WebSettings settings = binding.webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        CookieManager.getInstance().setAcceptCookie(true);
         binding.webView.setWebViewClient(new WebViewTrackClient());
         mBlankClient = false;
     }
 
     private void startNewSession() {
-        CookieManager.getInstance().removeAllCookies((b)->{
+        binding.webView.post(()->{
+            if (!isAdded() || getView() == null) return;
             binding.webView.clearHistory();
-            binding.webView.clearCache(true);
-            binding.webView.clearFormData();
             binding.webView.clearHistory();
             binding.webView.loadUrl("https://login.live.com/oauth20_authorize.srf" +
                     "?client_id=00000000402b5328" +
@@ -127,7 +128,12 @@ public class MicrosoftLoginFragment extends BaseFragment {
     class WebViewTrackClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if (url.startsWith("ms-xal-00000000402b5328")) {
+            Uri callback = Uri.parse(url);
+            if ("ms-xal-00000000402b5328".equalsIgnoreCase(callback.getScheme())) {
+                if (callback.getQueryParameter("code") == null || callback.getQueryParameter("code").isEmpty()) {
+                    Toast.makeText(view.getContext(), "Microsoft sign-in was cancelled or no authorization code was returned.", Toast.LENGTH_LONG).show();
+                    return true;
+                }
                 // Should be captured by the activity to kill the fragment and get
                 EventBus.getDefault().post(new MicrosoftLoginEvent(Uri.parse(url)));
                 Toast.makeText(view.getContext(), getString(R.string.account_login_start), Toast.LENGTH_SHORT).show();

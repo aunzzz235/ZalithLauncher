@@ -21,16 +21,18 @@ class OtherLoginHelper(
     private val password: String,
     private val listener: OnLoginListener
 ) {
-    private fun login(context: Context, loginListener: LoginAccountListener) {
+    private fun login(context: Context, loginListener: LoginAccountListener, otp: String = "") {
         Task.runTask {
             OtherLoginApi.setBaseUrl(baseUrl)
-            OtherLoginApi.login(context, email, password,
+            OtherLoginApi.login(context, email, if (otp.isEmpty()) password else "$password:$otp",
                 object : OtherLoginApi.Listener {
                     override fun onSuccess(authResult: AuthResult) {
                         if (!Objects.isNull(authResult.selectedProfile)) {
                             loginListener.onlyOneRole(authResult)
-                        } else {
+                        } else if (!authResult.availableProfiles.isNullOrEmpty()) {
                             loginListener.hasMultipleRoles(authResult)
+                        } else {
+                            TaskExecutors.runInUIThread { listener.unLoading(); listener.onFailed("No Minecraft profile found for this account.") }
                         }
                     }
 
@@ -47,7 +49,8 @@ class OtherLoginHelper(
             val message = "An exception was encountered while performing the login task."
             Logging.e("Other Login", message, e)
             TaskExecutors.runInUIThread {
-                listener.onFailed(e.message ?: message)
+                listener.unLoading()
+                listener.onFailed("Connection or login processing failed. Check the network and try again.")
             }
         }.execute()
     }
@@ -73,13 +76,13 @@ class OtherLoginHelper(
             this.username = userName
             this.profileId = profileId
         }
-        if (updateSkin) account.updateOtherSkin()
+        if (updateSkin) runCatching { account.updateOtherSkin() }.onFailure { Logging.e("Other Login", "Avatar update failed; login can continue.") }
     }
 
     /**
      * 通过账号密码，登录一个新的账号
      */
-    fun createNewAccount(context: Context) {
+    fun createNewAccount(context: Context, otp: String = "") {
         login(context, object : LoginAccountListener {
             override fun onlyOneRole(authResult: AuthResult) {
                 val profileId = authResult.selectedProfile.id
@@ -106,7 +109,7 @@ class OtherLoginHelper(
                     selectRoleDialog.show()
                 }
             }
-        })
+        }, otp)
     }
 
     /**
@@ -157,7 +160,7 @@ class OtherLoginHelper(
             OtherLoginApi.refresh(context, account, true, object : OtherLoginApi.Listener {
                 override fun onSuccess(authResult: AuthResult) {
                     account.accessToken = authResult.accessToken
-                    account.updateOtherSkin()
+                    runCatching { account.updateOtherSkin() }.onFailure { Logging.e("Other Login", "Avatar update failed; login can continue.") }
                     TaskExecutors.runInUIThread {
                         listener.unLoading()
                         listener.onSuccess(account)
@@ -177,7 +180,8 @@ class OtherLoginHelper(
             val message = "An exception was encountered while performing the refresh task."
             Logging.e("Other Login", message, e)
             TaskExecutors.runInUIThread {
-                listener.onFailed(e.message ?: message)
+                listener.unLoading()
+                listener.onFailed("Connection or login processing failed. Check the network and try again.")
             }
         }.execute()
     }

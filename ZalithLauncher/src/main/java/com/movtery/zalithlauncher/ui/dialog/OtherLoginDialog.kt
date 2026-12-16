@@ -26,7 +26,12 @@ class OtherLoginDialog(
         binding.apply {
 
             serverName.text = server.serverName
-            if (server.register.isEmpty()) {
+            z3Otp.visibility = if (server.serverName.equals("Ely.by", true)) View.VISIBLE else View.GONE
+            z3ShowPassword.setOnCheckedChangeListener { _, checked ->
+                passwordEdit.transformationMethod = if (checked) null else android.text.method.PasswordTransformationMethod.getInstance()
+                passwordEdit.setSelection(passwordEdit.text?.length ?: 0)
+            }
+            if (server.register.isNullOrEmpty()) {
                 registryText.visibility = View.GONE
             } else {
                 registryText.setOnClickListener(this@OtherLoginDialog)
@@ -64,7 +69,7 @@ class OtherLoginDialog(
                     }
                 }
                 loginButton -> {
-                    val email = emailEdit.text.toString()
+                    val email = emailEdit.text.toString().trim()
                     val password = passwordEdit.text.toString()
                     //登录前需检查邮箱、密码、基础链接
                     if (!checkAccountInformation(email, password)) return
@@ -73,7 +78,10 @@ class OtherLoginDialog(
                         return
                     }
 
-                    OtherLoginHelper(server.baseUrl, server.serverName, email, password, listener).createNewAccount(context)
+                    val otp = if (z3Otp.visibility == View.VISIBLE) z3Otp.text.toString().trim() else ""
+                    if (otp.isNotEmpty() && !otp.matches(Regex("[0-9]{6}"))) { z3Otp.error = "Enter the 6-digit authentication code"; return }
+                    loginButton.isEnabled = false
+                    OtherLoginHelper(server.baseUrl, server.serverName, email, password, listener).createNewAccount(context, otp)
 
                     dismiss()
                 }

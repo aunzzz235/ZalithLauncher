@@ -227,8 +227,11 @@ public class LauncherActivity extends BaseActivity {
                     event.getAccount().save();
                     Logging.i("Account", "Saved the account : " + event.getAccount().username);
                     return null;
-                }).onThrowable(e -> Logging.e("Account", "Failed to save the account : " + e))
-                .finallyTask(() -> AccountsManager.INSTANCE.getDoneListener().onLoginDone(event.getAccount()))
+                }).onThrowable(e -> {
+                    Logging.e("Account", "Failed to save the account");
+                    runOnUiThread(() -> Toast.makeText(this, "Account authenticated, but secure storage failed. Please try again.", Toast.LENGTH_LONG).show());
+                })
+                .ended(TaskExecutors.getAndroidUI(), () -> AccountsManager.INSTANCE.getDoneListener().onLoginDone(event.getAccount()))
                 .execute();
     }
 
@@ -242,7 +245,9 @@ public class LauncherActivity extends BaseActivity {
             localAccount.save();
             Logging.i("Account", "Saved the account : " + localAccount.username);
         } catch (IOException e) {
-            Logging.e("Account", "Failed to save the account : " + e);
+            Logging.e("Account", "Failed to save the account");
+            Toast.makeText(this, "Could not save account. Please try again.", Toast.LENGTH_LONG).show();
+            return;
         }
 
         AccountsManager.INSTANCE.getDoneListener().onLoginDone(localAccount);

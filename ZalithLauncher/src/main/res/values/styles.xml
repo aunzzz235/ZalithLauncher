@@ -2,6 +2,8 @@
 <resources>
     <style name="AppTheme" parent="@style/Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowNoTitle">true</item>
+        <item name="colorAccent">#4DA9FF</item>
+        <item name="alertDialogTheme">@style/CustomAlertDialogTheme</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -9,16 +11,20 @@
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>
-        <item name="android:textSize">@dimen/_12ssp</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorAccent">#4DA9FF</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>
     </style>
 
     <style name="CustomAlertDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorAccent">#4DA9FF</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:scrollbarThumbHorizontal">@color/background_menu_element</item>
         <item name="android:scrollbarThumbVertical">@color/background_menu_element</item>

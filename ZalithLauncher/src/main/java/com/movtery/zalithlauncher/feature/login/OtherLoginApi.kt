@@ -72,7 +72,10 @@ object OtherLoginApi {
     }
 
     private fun callLogin(data: String, url: String, listener: Listener) {
-        val endpoint = baseUrl + url
+        val root = baseUrl ?: run { listener.onFailed("Authentication server missing."); return }
+        val endpoint = if (root.equals("https://authserver.ely.by/api/authlib-injector", true) || root.equals("https://account.ely.by/api/authlib-injector", true))
+            "https://authserver.ely.by/auth/" + url.substringAfterLast('/')
+        else root + url
         if (!endpoint.startsWith("https://", ignoreCase = true)) {
             listener.onFailed("Authentication requires HTTPS.")
             return
@@ -85,14 +88,15 @@ object OtherLoginApi {
         call.execute().use { response ->
             val res = response.body?.string()
             if (response.code == 200) {
-                val result = Gson().fromJson(res, AuthResult::class.java)
-                listener.onSuccess(result)
+                val result = runCatching { Gson().fromJson(res, AuthResult::class.java) }.getOrNull()
+                if (result == null || result.accessToken.isNullOrEmpty()) listener.onFailed("Invalid authentication response.")
+                else listener.onSuccess(result)
             } else {
-                var errorMessage: String = res ?: "null"
+                var errorMessage: String = "Authentication server returned an error."
                 runCatching parseMessage@{
-                    if (errorMessage == "null") return@parseMessage
+                    if (res.isNullOrEmpty()) return@parseMessage
 
-                    val jsonObject = JSONObject(errorMessage)
+                    val jsonObject = JSONObject(res)
                     errorMessage = if (jsonObject.has("errorMessage")) {
                         jsonObject.getString("errorMessage")
                     } else if (jsonObject.has("message")) {
@@ -105,7 +109,15 @@ object OtherLoginApi {
                     if (errorMessage.contains("\\u"))
                         errorMessage = StringUtilsKt.decodeUnicode(errorMessage.replace("\\\\u", "\\u"))
                 }.onFailure { e -> Logging.e("Other Login", Tools.printToString(e)) }
-                listener.onFailed("(${response.code}) $errorMessage")
+                val guidance = when {
+                    errorMessage.contains("two factor", true) -> "Enter your authenticator code in the 2FA field and try again."
+                    response.code == 401 || response.code == 403 -> "Credentials or authentication code rejected. Check your account."
+                    response.code == 429 -> "Too many attempts. Try again later."
+                    response.code in 500..599 -> "Authentication server unavailable. Try again later."
+                    response.code in 300..399 -> "Unexpected server redirect. No credentials were forwarded."
+                    else -> errorMessage.take(200)
+                }
+                listener.onFailed("(${response.code}) $guidance")
             }
         }
     }

@@ -22,18 +22,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/_8sdp"
-        android:text="@string/other_login_email"/>
+        android:text="Email or username"/>
 
     <com.movtery.zalithlauncher.ui.view.AnimEditText
         android:id="@+id/email_edit"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_38sdp"
+        android:layout_height="44dp"
         android:layout_marginHorizontal="@dimen/_8sdp"
         android:autofillHints="emailAddress"
         android:background="@drawable/background_edit_box"
         android:imeOptions="flagNoExtractUi"
         android:hint="@string/generic_required"
-        android:inputType="textEmailAddress"
+        android:inputType="text"
         android:paddingHorizontal="@dimen/_8sdp"
         tools:ignore="LabelFor" />
 
@@ -41,14 +41,14 @@
         android:id="@+id/password_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginTop="5dp"
         android:layout_marginHorizontal="@dimen/_8sdp"
         android:text="@string/other_login_password"/>
 
     <com.movtery.zalithlauncher.ui.view.AnimEditText
         android:id="@+id/password_edit"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_38sdp"
+        android:layout_height="44dp"
         android:layout_marginHorizontal="@dimen/_8sdp"
         android:autofillHints="password"
         android:background="@drawable/background_edit_box"
@@ -57,11 +57,13 @@
         android:paddingHorizontal="@dimen/_8sdp"
         tools:ignore="LabelFor" />
 
+    <CheckBox android:id="@+id/z3_show_password" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Show password" android:textSize="12sp" android:layout_marginHorizontal="8dp"/>
+    <EditText android:id="@+id/z3_otp" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginHorizontal="8dp" android:inputType="number" android:maxLength="6" android:hint="2FA code (if enabled)" android:singleLine="true" android:background="@drawable/background_edit_box" android:paddingHorizontal="8dp" android:textSize="13sp" android:visibility="gone"/>
     <TextView
         android:id="@+id/registry_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginTop="5dp"
         android:layout_marginHorizontal="@dimen/_8sdp"
         android:background="?attr/selectableItemBackground"
         android:text="@string/other_login_registry_now"
