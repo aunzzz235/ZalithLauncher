@@ -56,7 +56,6 @@
 
         <TextView
             android:id="@+id/status_text" android:elevation="3dp" android:gravity="center" android:paddingHorizontal="10dp"
-            android:gravity="center"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:background="@drawable/background_item"

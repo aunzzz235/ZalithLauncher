@@ -28,6 +28,11 @@
             android:textColor="@color/menu_bar_text"
             android:textSize="17sp"
             android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/z3_header_back"
+            android:ellipsize="end"
+            android:maxLines="1"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintHorizontal_bias="0"
             app:layout_constraintBottom_toTopOf="@id/fork_notice"
             app:layout_constraintStart_toEndOf="@id/z3_toggle_sidebar"
             app:layout_constraintTop_toTopOf="parent" />
@@ -42,10 +47,14 @@
             android:textColor="@color/menu_bar_text"
             android:textSize="10sp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/z3_header_back"
+            android:ellipsize="end"
+            android:maxLines="1"
             app:layout_constraintStart_toStartOf="@id/app_title_text"
             app:layout_constraintTop_toBottomOf="@id/app_title_text" />
 
+        <ImageButton android:id="@+id/z3_header_home" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_home" android:contentDescription="@string/z3_go_home" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <ImageButton android:id="@+id/z3_header_back" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="5dp" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_back" android:contentDescription="@string/z3_go_back" app:layout_constraintEnd_toStartOf="@id/z3_header_home" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
         <ImageButton
             android:id="@+id/download_button"
             android:visibility="gone"

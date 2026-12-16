@@ -1,0 +1,2 @@
+# Default wallpaper
+Place the clean approved wallpaper (not the UI mockup) in `ZalithLauncher/src/main/res/drawable-nodpi/z3_wallpaper_art.jpg` or `.webp`, or `.png`. The launcher loads the packaged artwork if available, otherwise the original vector. The existing custom wallpaper picker retains priority. Back and Home use the existing navigation stack; neither exits the launcher from Home. Build #19 duplicate XML gravity and Java callback signature corrected.

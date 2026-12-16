@@ -59,9 +59,12 @@ object BackgroundManager {
         backgroundView: ImageView,
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
-        backgroundView.setImageDrawable(
-            ContextCompat.getDrawable(context, if (backgroundType == BackgroundType.MAIN_MENU) R.drawable.z3_wallpaper else R.color.background_app)
-        )
+        // A packaged raster wallpaper, when supplied by the owner, replaces the lightweight fallback.
+        val artwork = context.resources.getIdentifier("z3_wallpaper_art", "drawable", context.packageName)
+        val fallback = if (backgroundType == BackgroundType.MAIN_MENU) {
+            if (artwork != 0) artwork else R.drawable.z3_wallpaper
+        } else R.color.background_app
+        backgroundView.setImageDrawable(ContextCompat.getDrawable(context, fallback))
 
         val backgroundImage = getBackgroundImage(backgroundType) ?: run {
             callback?.callback(false)

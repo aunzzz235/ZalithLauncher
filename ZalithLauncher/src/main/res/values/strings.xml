@@ -723,4 +723,6 @@
     <string name="z3_search_error">Search failed. Check your connection and tap here to retry.</string>
     <string name="z3_curseforge_error">CurseForge search failed. A valid API key may be required. Try Modrinth for supported categories, or import a local file.</string>
     <string name="z3_wallpaper_options">Wallpaper · Fit, brightness and reset</string>
+    <string name="z3_go_home">Return to Home</string>
+    <string name="z3_go_back">Go back</string>
 </resources>

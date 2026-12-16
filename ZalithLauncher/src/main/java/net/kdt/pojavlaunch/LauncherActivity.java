@@ -231,7 +231,7 @@ public class LauncherActivity extends BaseActivity {
                     Logging.e("Account", "Failed to save the account");
                     runOnUiThread(() -> Toast.makeText(this, "Account authenticated, but secure storage failed. Please try again.", Toast.LENGTH_LONG).show());
                 })
-                .ended(TaskExecutors.getAndroidUI(), () -> AccountsManager.INSTANCE.getDoneListener().onLoginDone(event.getAccount()))
+                .ended(TaskExecutors.getAndroidUI(), ignored -> AccountsManager.INSTANCE.getDoneListener().onLoginDone(event.getAccount()))
                 .execute();
     }
 
@@ -457,7 +457,13 @@ public class LauncherActivity extends BaseActivity {
             View tab = findViewById(id);
             if (android.os.Build.VERSION.SDK_INT >= 26) tab.setTooltipText(tab.getContentDescription());
         }
-        findViewById(R.id.z3_nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
+        findViewById(R.id.z3_nav_home).setOnClickListener(v -> goZ3Home());
+        findViewById(R.id.z3_header_home).setOnClickListener(v -> goZ3Home());
+        findViewById(R.id.z3_header_back).setOnClickListener(v -> {
+            if (!(getCurrentFragment() instanceof MainMenuFragment) && !getSupportFragmentManager().isStateSaved()) {
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
         findViewById(R.id.z3_nav_versions).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.class, com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.TAG, null));
         findViewById(R.id.z3_nav_downloads).setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
         findViewById(R.id.z3_nav_accounts).setOnClickListener(v -> openZ3Page(AccountFragment.class, AccountFragment.TAG, null));
@@ -472,8 +478,23 @@ public class LauncherActivity extends BaseActivity {
         findViewById(R.id.z3_nav_about).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.AboutFragment.class, com.movtery.zalithlauncher.ui.fragment.AboutFragment.TAG, null));
         updateZ3PageStyle(getCurrentFragment());
     }
+    private void goZ3Home() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved() || getCurrentFragment() instanceof MainMenuFragment) return;
+        if (ProgressKeeper.getTaskCount() != 0) {
+            Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Tools.backToMainMenu(this);
+    }
+
     private void updateZ3PageStyle(Fragment page) {
         if (binding == null || page == null) return;
+        boolean home = page instanceof MainMenuFragment;
+        View back = findViewById(R.id.z3_header_back);
+        View homeButton = findViewById(R.id.z3_header_home);
+        back.setEnabled(!home); back.setAlpha(home ? 0.35f : 1f);
+        homeButton.setEnabled(!home); homeButton.setAlpha(home ? 0.35f : 1f);
         int selected = page instanceof MainMenuFragment ? R.id.z3_nav_home :
                 page instanceof AccountFragment ? R.id.z3_nav_accounts :
                 page instanceof DownloadFragment ? R.id.z3_nav_downloads :
