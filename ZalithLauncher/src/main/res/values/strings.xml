@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="zzz_title" translatable="false">ZzZ Launcher</string>
-    <string name="zzz_fork_notice" translatable="false">Unofficial Modified Version</string>
+    <string name="zzz_title" translatable="false">Z3 Launcher</string>
+    <string name="zzz_fork_notice" translatable="false">Modified By AunZzZ</string>
     <string name="zzz_credits" translatable="false">Zalith Launcher 1 + 2 · MovTery &amp; contributors · PojavLauncherTeam · GPLv3</string>
     <!-- Zalith Launcher -->
     <string name="generic_open">Open</string>
