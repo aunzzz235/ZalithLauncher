@@ -1,0 +1,13 @@
+ZzZ Launcher 1.4.1.4-zzz.1 is a modified fork, distributed under GPL v3.
+Original launcher by MovTery and Zalith Launcher contributors, based on PojavLauncher and Boardwalk.
+Zalith Launcher 1 (ed8a5c873b25f19d08aef5bdfc1084fd9aff836c) https://github.com/ZalithLauncher/ZalithLauncher
+Zalith Launcher 2 (a82ffd63b77cac3803132b953c574f49bc32d793) https://github.com/ZalithLauncher/ZalithLauncher2
+Changes 2026-12-16: ZzZ branding, ARM64 packaging, SDL input and display integration,
+Java 25 and JNA selection, LWJGL, Vulkan and MobileGlues, CI and tests.
+The original UI, controls and credits are retained. This is an independent fork.
+Additional credits include AngelAuraMC / Amethyst, Fold Craft Launcher, Mio, HMCL,
+MobileGL-Dev (MobileGlues LGPL-2.1 and SimpleFPEWrapper LGPL-3.0), LWJGL (BSD-3-Clause),
+ANGLE (BSD), OpenAL Soft (LGPL), OpenJDK (GPL-2.0 with Classpath exception),
+SDL3 and sdl2-compat (Sam Lantinga, zlib license), JNA, ByteHook and Khronos.
+See LICENSE, upstream READMEs, source headers and Android res/raw for terms.
+Minecraft belongs to Mojang and Microsoft. No Minecraft client is distributed in this APK.

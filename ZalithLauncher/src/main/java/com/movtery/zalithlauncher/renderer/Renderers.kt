@@ -4,6 +4,7 @@ import android.content.Context
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.renderer.renderers.FreedrenoRenderer
 import com.movtery.zalithlauncher.renderer.renderers.GL4ESRenderer
+import com.movtery.zalithlauncher.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.renderer.renderers.PanfrostRenderer
 import com.movtery.zalithlauncher.renderer.renderers.VirGLRenderer
 import com.movtery.zalithlauncher.renderer.renderers.VulkanZinkRenderer
@@ -31,6 +32,8 @@ object Renderers {
 
         addRenderers(
             GL4ESRenderer(),
+            MobileGluesRenderer(),
+            MobileGluesRenderer(preferVulkan = true),
             VulkanZinkRenderer(),
             VirGLRenderer(),
             FreedrenoRenderer(),
@@ -48,6 +51,7 @@ object Renderers {
 
         val compatibleRenderers1: MutableList<RendererInterface> = mutableListOf()
         renderers.forEach { renderer ->
+            if (renderer is MobileGluesRenderer && renderer.preferVulkan && !deviceHasVulkan) return@forEach
             if (renderer.getRendererId().contains("vulkan") && !deviceHasVulkan) return@forEach
             if (renderer.getRendererId().contains("zink") && !deviceHasZinkBinary) return@forEach
             compatibleRenderers1.add(renderer)

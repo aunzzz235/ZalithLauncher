@@ -25,7 +25,8 @@ class LaunchArgs(
     private val versionInfo: JMinecraftVersionList.Version,
     private val versionFileName: String,
     private val runtime: Runtime,
-    private val launchClassPath: String
+    private val launchClassPath: String,
+    private val runtimeAssets: RuntimeAssets
 ) {
     fun getAllArgs(): List<String> {
         val argsList: MutableList<String> = ArrayList()
@@ -33,14 +34,16 @@ class LaunchArgs(
         argsList.addAll(getJavaArgs())
         argsList.addAll(getMinecraftJVMArgs())
         argsList.add("-cp")
-        argsList.add("${Tools.getLWJGL3ClassPath()}:$launchClassPath")
+        val wrapper = LibPath.MIO_LAUNCH_WRAPPER
+        argsList.add("${runtimeAssets.classpath}:${wrapper.absolutePath}:$launchClassPath")
 
         if (runtime.javaVersion > 8) {
             argsList.add("--add-exports")
-            val pkg: String = versionInfo.mainClass.substring(0, versionInfo.mainClass.lastIndexOf("."))
+            val pkg = versionInfo.mainClass.substringBeforeLast('.')
             argsList.add("$pkg/$pkg=ALL-UNNAMED")
         }
 
+        argsList.add("mio.Wrapper")
         argsList.add(versionInfo.mainClass)
         argsList.addAll(getMinecraftClientArgs())
 
@@ -60,48 +63,37 @@ class LaunchArgs(
         }
 
         argsList.addAll(getCacioJavaArgs(runtime.javaVersion == 8))
+        argsList.add("-javaagent:${LibPath.MIO_LIB_PATCHER.absolutePath}")
+        argsList.add("-Dminecraft.client.jar=${Tools.getClientClasspath(minecraftVersion)}")
 
         val is7 = VersionNumber.compare(VersionNumber.asVersion(versionInfo.id ?: "0.0").canonical, "1.12") < 0
         val configFilePath = if (is7) LibPath.LOG4J_XML_1_7 else LibPath.LOG4J_XML_1_12
         argsList.add("-Dlog4j.configurationFile=${configFilePath.absolutePath}")
 
-        val versionSpecificNativesDir = File(PathManager.DIR_CACHE, "natives/${minecraftVersion.getVersionName()}")
-        if (versionSpecificNativesDir.exists()) {
-            val dirPath = versionSpecificNativesDir.absolutePath
-            argsList.add("-Djava.library.path=$dirPath:${PathManager.DIR_NATIVE_LIB}")
-            argsList.add("-Djna.boot.library.path=$dirPath")
-        }
-
+        val jna = runtimeAssets.jna ?: downloadedNatives().takeIf { it.isDirectory }
+        jna?.let { argsList.add("-Djna.boot.library.path=${it.absolutePath}") }
         return argsList
     }
 
+    private fun downloadedNatives() = File(PathManager.DIR_CACHE, "natives/${minecraftVersion.getVersionName()}")
+
     private fun getMinecraftJVMArgs(): Array<String> {
-        val versionInfo = Tools.getVersionInfo(minecraftVersion, true)
-
-//        // Parse Forge 1.17+ additional JVM Arguments
-//        if (versionInfo.inheritsFrom == null || versionInfo.arguments == null || versionInfo.arguments.jvm == null) {
-//            return emptyArray()
-//        }
-
-        val varArgMap: MutableMap<String, String?> = android.util.ArrayMap()
-        varArgMap["classpath_separator"] = ":"
-        varArgMap["library_directory"] = getLibrariesHome()
-        varArgMap["version_name"] = versionInfo.id
-        varArgMap["natives_directory"] = PathManager.DIR_NATIVE_LIB
-
-        val minecraftArgs: MutableList<String> = java.util.ArrayList()
-        versionInfo.arguments?.let {
-            fun String.addIgnoreListIfHas(): String {
-                if (startsWith("-DignoreList=")) return "$this,$versionFileName.jar"
-                return this
-            }
-            it.jvm?.forEach { arg ->
-                if (arg is String) {
-                    minecraftArgs.add(arg.addIgnoreListIfHas())
-                }
-            }
+        val libraryPath = runtimeAssets.libraryPath(downloadedNatives())
+        val cache = PathManager.DIR_CACHE
+        listOf("jna", "lwjgl", "netty").forEach { File(cache, it).mkdirs() }
+        val vars = mapOf(
+            "classpath_separator" to ":",
+            "library_directory" to getLibrariesHome(),
+            "version_name" to versionInfo.id,
+            "launcher_name" to InfoDistributor.LAUNCHER_NAME,
+            "launcher_version" to ZHTools.getVersionName(),
+            "natives_directory" to libraryPath
+        )
+        val raw = versionInfo.arguments?.jvm.orEmpty().filterIsInstance<String>().map {
+            if (it.startsWith("-DignoreList=")) "$it,$versionFileName.jar" else it
         }
-        return JSONUtils.insertJSONValueList(minecraftArgs.toTypedArray<String>(), varArgMap)
+        val args = RuntimeProfile.jvmArguments(raw, libraryPath, cache.absolutePath)
+        return JSONUtils.insertJSONValueList(args.toTypedArray(), vars)
     }
 
     private fun getMinecraftClientArgs(): Array<String> {
@@ -110,7 +102,8 @@ class LaunchArgs(
         verArgMap["auth_access_token"] = account.accessToken
         verArgMap["auth_player_name"] = account.username
         verArgMap["auth_uuid"] = account.profileId.replace("-", "")
-        verArgMap["auth_xuid"] = account.xuid
+        verArgMap["auth_xuid"] = account.xuid.orEmpty()
+        verArgMap["clientid"] = "00000000402b5328" // The client ID used by MicrosoftLoginFragment
         verArgMap["assets_root"] = ProfilePathHome.getAssetsHome()
         verArgMap["assets_index_name"] = versionInfo.assets
         verArgMap["game_assets"] = ProfilePathHome.getAssetsHome()

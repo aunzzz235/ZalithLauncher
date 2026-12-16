@@ -16,6 +16,7 @@ class LibPath {
         @JvmField val FORGE_INSTALLER = File(COMPONENTS_DIR, "forge_installer.jar")
         @JvmField val MIO_FABRIC_AGENT = File(COMPONENTS_DIR, "MioFabricAgent.jar")
 
+        @JvmField val MIO_LAUNCH_WRAPPER = File(COMPONENTS_DIR, "MioLaunchWrapper.jar")
         @JvmField val MIO_LIB_PATCHER = File(COMPONENTS_DIR, "MioLibPatcher.jar")
         @JvmField val OPTIFINE_RENAMER = File(COMPONENTS_DIR, "OptiFineRenamer.jar")
 

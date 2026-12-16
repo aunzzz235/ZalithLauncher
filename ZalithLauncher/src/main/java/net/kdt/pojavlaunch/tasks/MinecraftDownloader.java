@@ -321,7 +321,11 @@ public class MinecraftDownloader {
             if(dependentLibrary.name.startsWith("org.lwjgl")) continue;
             // Special handling for JNA Android natives
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
-                scheduleNativeLibraryDownload(MAVEN_CENTRAL_REPO1, dependentLibrary);
+                // Mojang's 5.19.1-mojang is a JAR coordinate, not a Maven Central Android AAR.
+                String version = dependentLibrary.name.substring("net.java.dev.jna:jna:".length());
+                if (!version.matches("5[.](1[3-8][.]0|19[.]1)(-mojang)?")) {
+                    scheduleNativeLibraryDownload(MAVEN_CENTRAL_REPO1, dependentLibrary);
+                }
             }
 
             String libArtifactPath = Tools.artifactToPath(dependentLibrary);

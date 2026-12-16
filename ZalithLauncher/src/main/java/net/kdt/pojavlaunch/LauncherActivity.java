@@ -609,6 +609,7 @@ public class LauncherActivity extends BaseActivity {
 
                 ColorStateList colorStateList = ColorStateList.valueOf(mutedColor);
                 binding.appTitleText.setTextColor(mutedColor);
+                binding.forkNotice.setTextColor(mutedColor);
                 binding.downloadButton.setImageTintList(colorStateList);
                 binding.settingButton.setImageTintList(colorStateList);
 
@@ -617,6 +618,7 @@ public class LauncherActivity extends BaseActivity {
         }
         binding.topLayout.setBackgroundColor(backgroundMenuTop);
         binding.appTitleText.setTextColor(ContextCompat.getColor(this, R.color.menu_bar_text));
+        binding.forkNotice.setTextColor(binding.appTitleText.getCurrentTextColor());
         ColorStateList colorStateList = ColorStateList.valueOf(0xFFFFFFFF);
         binding.downloadButton.setImageTintList(colorStateList);
         binding.settingButton.setImageTintList(colorStateList);

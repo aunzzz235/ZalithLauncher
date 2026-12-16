@@ -7,6 +7,7 @@ import static org.lwjgl.glfw.CallbackBridge.windowWidth;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
 import android.graphics.SurfaceTexture;
 import android.util.AttributeSet;
 import android.view.InputDevice;
@@ -118,6 +119,8 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 private boolean isCalled = isAlreadyRunning;
                 @Override
                 public void surfaceCreated(@NonNull SurfaceHolder holder) {
+                    SdlBridge.prepare((BaseActivity) getContext(), holder.getSurface(),
+                            (ViewGroup) surfaceView.getParent(), holder);
                     if(isCalled) {
                         JREUtils.setupBridgeWindow(surfaceView.getHolder().getSurface());
                         return;
@@ -133,7 +136,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 }
 
                 @Override
-                public void surfaceDestroyed(@NonNull SurfaceHolder holder) {}
+                public void surfaceDestroyed(@NonNull SurfaceHolder holder) { SdlBridge.destroy(holder); }
             });
 
             ((ViewGroup)getParent()).addView(surfaceView);
@@ -148,6 +151,8 @@ public class MinecraftGLSurface extends View implements GrabListener {
                 @Override
                 public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
                     Surface tSurface = new Surface(surface);
+                    SdlBridge.prepare((BaseActivity) getContext(), tSurface,
+                            (ViewGroup) textureView.getParent(), surface);
                     if(isCalled) {
                         JREUtils.setupBridgeWindow(tSurface);
                         return;
@@ -164,6 +169,7 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
                 @Override
                 public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
+                    SdlBridge.destroy(surface);
                     return true;
                 }
 

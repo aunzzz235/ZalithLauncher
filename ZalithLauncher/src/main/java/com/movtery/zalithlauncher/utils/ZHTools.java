@@ -329,6 +329,14 @@ public final class ZHTools {
     }
 
     public static boolean isAdrenoGPU() {
+        return probeGpu(false);
+    }
+
+    public static boolean isMaliGPU() {
+        return probeGpu(true);
+    }
+
+    private static boolean probeGpu(boolean checkMali) {
         EGLDisplay eglDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
         if (eglDisplay == EGL14.EGL_NO_DISPLAY) {
             Logging.e("CheckVendor", "Failed to get EGL display");
@@ -383,7 +391,8 @@ public final class ZHTools {
         EGL14.eglDestroyContext(eglDisplay, context);
         EGL14.eglTerminate(eglDisplay);
 
-        Logging.d("CheckVendor", "Running on Adreno GPU: " + isAdreno);
+        Logging.d("CheckVendor", "GPU: " + vendor + " / " + renderer);
+        if (checkMali) return com.movtery.zalithlauncher.launch.RuntimeProfile.isMali(renderer);
         return isAdreno;
     }
 

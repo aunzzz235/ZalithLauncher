@@ -10,7 +10,6 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.movtery.zalithlauncher.InfoCenter
-import com.movtery.zalithlauncher.InfoDistributor
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.FragmentAboutInfoPageBinding
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
@@ -44,7 +43,7 @@ class AboutInfoPageFragment() : Fragment(R.layout.fragment_about_info_page) {
         val context = requireActivity()
 
         binding.apply {
-            dec1.text = InfoCenter.replaceName(context, R.string.about_dec1)
+            dec1.text = getString(R.string.zzz_credits) + "\n" + InfoCenter.replaceName(context, R.string.about_dec1)
             dec2.text = InfoCenter.replaceName(context, R.string.about_dec2)
             dec3.text = InfoCenter.replaceName(context, R.string.about_dec3)
 
@@ -65,7 +64,7 @@ class AboutInfoPageFragment() : Fragment(R.layout.fragment_about_info_page) {
                 qqGroupButton.setOnClickListener {
                     TipDialog.Builder(context)
                         .setTitle("QQ")
-                        .setMessage("欢迎加入 ${InfoDistributor.APP_NAME} 官方 QQ 交流群（群号：${InfoCenter.QQ_GROUP}）！由于群人数有限，加入群聊前需要赞助 5元 或以上金额，请点击右侧“赞助开发”按钮访问爱发电。")
+                        .setMessage("欢迎加入 Zalith Launcher 官方 QQ 交流群（群号：${InfoCenter.QQ_GROUP}）！由于群人数有限，加入群聊前需要赞助 5元 或以上金额，请点击右侧“赞助开发”按钮访问爱发电。")
                         .setSelectable(true)
                         .setConfirm(R.string.generic_confirm)
                         .setShowCancel(false)

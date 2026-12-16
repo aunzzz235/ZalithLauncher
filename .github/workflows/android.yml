@@ -1,97 +1,53 @@
-name: Android CI
+name: ZzZ Launcher ARM64
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      check_clients:
+        description: Check LWJGL against official 26.3 and 26.4 client JARs
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 jobs:
-  BuildRelease:
-    if: github.repository_owner == 'ZalithLauncher' && !startsWith(github.ref, 'refs/pull/') && github.ref_name == 'main'
-    runs-on: ubuntu-22.04
-    strategy:
-      matrix:
-        arch: [ "all", "arm", "arm64", "x86", "x86_64" ]
-      fail-fast: false
-
-    env:
-      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-
+  apk-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set build type
-        id: set-env
-        run: |
-          COMMIT_MSG="${{ github.event.head_commit.message }}"
-          BUILD_TYPE="DEBUG"
-
-          if [[ "$COMMIT_MSG" == *"pre-release"* ]]; then
-            BUILD_TYPE="PRE_RELEASE"
-          elif [[ "$COMMIT_MSG" == *"release"* ]]; then
-            BUILD_TYPE="RELEASE"
-          fi
-
-          echo "ZL_BUILD_TYPE=${BUILD_TYPE}" >> $GITHUB_ENV
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Build JRE JAR files
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Test version selection and input handling on Linux
+        run: bash tools/test-host.sh
+      - name: Install Android platform and NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+      - name: Build debug APK with both LWJGL generations
         run: |
           chmod +x gradlew
-          mkdir out
-          ./gradlew jre_lwjgl3glfw:build --no-daemon
-
-      - name: Build Release ${{ matrix.arch }}
-        env:
-          MOVTERY_KEYSTORE_PASSWORD: ${{ secrets.MOVTERY_KEYSTORE_PASSWORD }}
+          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :ZalithLauncher:assembleDebug
+      - name: Verify signature, package ID, native libraries and assets
         run: |
-          chmod +x gradlew
-          ./gradlew ZalithLauncher:assemblerelease -Darch=${{ matrix.arch }}
-
-      - name: Upload Release ${{matrix.arch}}
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
+          mkdir -p dist
+          cp ZalithLauncher/build/outputs/apk/debug/*.apk dist/ZzZ-Launcher-arm64-debug.apk
+          python3 tools/verify_apk.py dist/ZzZ-Launcher-arm64-debug.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Check official client metadata and LWJGL member signatures
+        if: github.event_name == 'workflow_dispatch' && inputs.check_clients
+        run: python3 tools/test-clients.py dist/ZzZ-Launcher-arm64-debug.apk
+      - uses: actions/upload-artifact@v4
         with:
-          name: ZalithLauncher(Release) ${{ matrix.arch }}
-          path: ZalithLauncher/build/outputs/apk/release/*
-
-  BuildDebug:
-    if: startsWith(github.ref, 'refs/pull/') || github.ref_name != 'main'
-    runs-on: ubuntu-22.04
-    strategy:
-      matrix:
-        arch: [ "all", "arm", "arm64", "x86", "x86_64" ]
-      fail-fast: false
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Build JRE JAR files
-        run: |
-          chmod +x gradlew
-          mkdir out
-          ./gradlew jre_lwjgl3glfw:build --no-daemon
-
-      - name: Build Debug ${{matrix.arch}}
-        run: |
-          chmod +x gradlew
-          ./gradlew ZalithLauncher:assembleDebug -Darch=${{ matrix.arch }}
-
-      - name: Upload Debug ${{matrix.arch}}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZalithLauncher(Debug) ${{ matrix.arch }}
-          path: ZalithLauncher/build/outputs/apk/debug/*
+          name: ZzZ-Launcher-ARM64-${{ github.run_number }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0

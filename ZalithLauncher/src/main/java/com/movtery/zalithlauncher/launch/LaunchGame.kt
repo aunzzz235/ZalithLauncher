@@ -14,6 +14,9 @@ import com.movtery.zalithlauncher.feature.accounts.AccountsManager
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.feature.version.Version
 import com.movtery.zalithlauncher.renderer.Renderers
+import com.movtery.zalithlauncher.renderer.renderers.MobileGluesRenderer
+import com.movtery.zalithlauncher.feature.MCOptions
+import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.AllStaticSettings
 import com.movtery.zalithlauncher.support.touch_controller.ControllerProxy
@@ -124,6 +127,28 @@ class LaunchGame {
                 Renderers.setCurrentRenderer(activity, AllSettings.renderer.getValue())
             }
 
+            val profile = RuntimeProfile(version.libraries.map { it.name }, version.javaVersion?.majorVersion ?: 8)
+            val assets = RuntimeAssets(activity, profile)
+            val mali = ZHTools.isMaliGPU()
+            val selected = Renderers.getCurrentRenderer()
+            if (profile.sdl) {
+                // ZL1 GL4ES, VirGL and OSMesa do not create SDL3 EGL contexts.
+                // Leave the user's saved renderer for older versions untouched.
+                if (selected !is MobileGluesRenderer && RendererPluginManager.selectedRendererPlugin == null) {
+                    Renderers.setCurrentRenderer(activity, MobileGluesRenderer.MOBILEGLUES)
+                }
+                val renderer = Renderers.getCurrentRenderer()
+                val preferVk = renderer is MobileGluesRenderer && renderer.preferVulkan
+                val backend = if (preferVk) "\"vulkan\"" else "\"opengl\""
+                if (MCOptions.get("preferredGraphicsBackend") != backend) {
+                    MCOptions.set("preferredGraphicsBackend", backend)
+                    MCOptions.save()
+                }
+            } else if (selected is MobileGluesRenderer && selected.preferVulkan) {
+                Renderers.setCurrentRenderer(activity, MobileGluesRenderer.MOBILEGLUES)
+            }
+            Logger.appendToLog("LWJGL ${profile.lwjgl}, SDL3=${profile.sdl}, JNA=${profile.jna}, Mali=$mali")
+
             var account = AccountsManager.currentAccount!!
             if (minecraftVersion.offlineAccountLogin) {
                 account = MinecraftAccount().apply {
@@ -134,7 +159,7 @@ class LaunchGame {
 
             val customArgs = minecraftVersion.getJavaArgs().takeIf { it.isNotBlank() } ?: ""
 
-            val javaRuntime = getRuntime(activity, minecraftVersion, version.javaVersion?.majorVersion ?: 8)
+            val javaRuntime = getRuntime(activity, minecraftVersion, profile.javaMajor)
 
             printLauncherInfo(
                 minecraftVersion,
@@ -157,7 +182,7 @@ class LaunchGame {
 
             JREUtils.redirectAndPrintJRELog()
 
-            launch(activity, account, minecraftVersion, javaRuntime, customArgs)
+            launch(activity, account, minecraftVersion, javaRuntime, customArgs, assets, mali)
 
             //Note that we actually stall in the above function, even if the game crashes. But let's be safe.
             GameService.setActive(false)
@@ -169,7 +194,9 @@ class LaunchGame {
                 ?.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
                 ?: ""
 
-            if (versionRuntime.isNotEmpty()) return versionRuntime
+            if (versionRuntime.isNotEmpty() && MultiRTUtils.read(versionRuntime).javaVersion >= targetJavaVersion) {
+                return versionRuntime
+            }
 
             //如果版本未选择Java环境，则自动选择合适的环境
             var runtime = AllSettings.defaultRuntime.getValue()
@@ -179,7 +206,7 @@ class LaunchGame {
                     activity.runOnUiThread {
                         Toast.makeText(activity, activity.getString(R.string.game_autopick_runtime_failed), Toast.LENGTH_SHORT).show()
                     }
-                    return runtime
+                    error("No Java runtime satisfies Java $targetJavaVersion")
                 }
             }
             return runtime
@@ -218,11 +245,16 @@ class LaunchGame {
             account: MinecraftAccount,
             minecraftVersion: Version,
             javaRuntime: String,
-            customArgs: String
+            customArgs: String,
+            assets: RuntimeAssets,
+            mali: Boolean
         ) {
             checkMemory(activity)
 
             val runtime = MultiRTUtils.forceReread(javaRuntime)
+            check(runtime.javaVersion >= assets.profile.javaMajor) {
+                "Java ${assets.profile.javaMajor} required, found ${runtime.versionString}"
+            }
 
             val versionInfo = Tools.getVersionInfo(minecraftVersion)
             val gameDirPath = minecraftVersion.getGameDir()
@@ -238,12 +270,13 @@ class LaunchGame {
                 versionInfo,
                 minecraftVersion.getVersionName(),
                 runtime,
-                launchClassPath
+                launchClassPath,
+                assets
             ).getAllArgs()
 
             FFmpegPlugin.discover(activity)
 
-            JREUtils.launchWithUtils(activity, runtime, minecraftVersion, launchArgs, customArgs)
+            JREUtils.launchWithUtils(activity, runtime, minecraftVersion, launchArgs, customArgs, assets, mali)
         }
 
         private fun checkMemory(activity: AppCompatActivity) {

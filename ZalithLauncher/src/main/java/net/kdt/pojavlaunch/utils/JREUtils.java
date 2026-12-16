@@ -16,6 +16,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.movtery.zalithlauncher.InfoDistributor;
+import com.movtery.zalithlauncher.launch.RuntimeAssets;
+import com.movtery.zalithlauncher.launch.RuntimeProfile;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.event.value.JvmExitEvent;
 import com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathHome;
@@ -28,6 +30,7 @@ import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager;
 import com.movtery.zalithlauncher.plugins.renderer.RendererPlugin;
 import com.movtery.zalithlauncher.renderer.RendererInterface;
 import com.movtery.zalithlauncher.renderer.Renderers;
+import com.movtery.zalithlauncher.renderer.renderers.MobileGluesRenderer;
 import com.movtery.zalithlauncher.setting.AllSettings;
 import com.movtery.zalithlauncher.ui.activity.ErrorActivity;
 import com.movtery.zalithlauncher.utils.ZHTools;
@@ -113,7 +116,8 @@ public final class JREUtils {
         dlopen(findInLdLibPath("libnio.so"));
         dlopen(findInLdLibPath("libawt.so"));
         dlopen(findInLdLibPath("libawt_headless.so"));
-        dlopen(findInLdLibPath("libfreetype.so"));
+        // AWT needs the JRE copy. LWJGL uses the explicit versioned path below.
+        dlopen(new File(new File(jreHome, Tools.DIRNAME_HOME_JRE), "libfreetype.so").getAbsolutePath());
         dlopen(findInLdLibPath("libfontmanager.so"));
         for (File f : locateLibs(new File(jreHome, Tools.DIRNAME_HOME_JRE))) {
             dlopen(f.getAbsolutePath());
@@ -214,6 +218,7 @@ public final class JREUtils {
         envMap.put("POJAV_NATIVEDIR", DIR_NATIVE_LIB);
         envMap.put("DRIVER_PATH", DriverPluginManager.getDriver().getPath());
         envMap.put("JAVA_HOME", jreHome);
+        envMap.put("ALSOFT_DRIVERS", "opensl");
         envMap.put("HOME", PathManager.DIR_GAME_HOME);
         envMap.put("TMPDIR", PathManager.DIR_CACHE.getAbsolutePath());
         envMap.put("LD_LIBRARY_PATH", LD_LIBRARY_PATH);
@@ -249,8 +254,15 @@ public final class JREUtils {
 
         envMap.putAll(currentRenderer.getRendererEnv().getValue());
 
+        envMap.put("SDL_OPENGL_LIBRARY", loadGraphicsLibrary());
         String eglName = currentRenderer.getRendererEGL();
-        if (eglName != null) envMap.put("POJAVEXEC_EGL", eglName);
+        if (eglName != null) {
+            envMap.put("POJAVEXEC_EGL", eglName);
+            RendererPlugin plugin = RendererPluginManager.getSelectedRendererPlugin();
+            File egl = new File(eglName);
+            if (!egl.isAbsolute()) egl = new File(plugin != null ? plugin.getPath() : DIR_NATIVE_LIB, eglName);
+            if (egl.isFile()) envMap.put("SDL_EGL_LIBRARY", egl.getAbsolutePath());
+        }
 
         envMap.put("POJAV_RENDERER", rendererId);
 
@@ -308,13 +320,17 @@ public final class JREUtils {
         }
     }
 
-    private static void setEnv(String jreHome, final Runtime runtime, Version gameVersion) throws Throwable {
+    private static void setEnv(String jreHome, final Runtime runtime, Version gameVersion, boolean mali, boolean sdl) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
 
         setJavaEnv(envMap, jreHome);
         setCustomEnv(envMap);
 
         if (gameVersion != null) {
+            if (mali) {
+                envMap.remove("DRIVER_PATH");
+                envMap.put("POJAV_ZINK_PREFER_SYSTEM_DRIVER", "1");
+            }
             checkAndUsedJSPH(envMap, runtime);
 
             VersionInfo versionInfo = gameVersion.getVersionInfo();
@@ -328,6 +344,17 @@ public final class JREUtils {
 
             if (Renderers.INSTANCE.isCurrentRendererValid()) {
                 setRendererEnv(envMap);
+                if (sdl) {
+                    envMap.put("ZZZ_SDL3", "1");
+                    // ZL2's default MobileGlues layer. Keep the actual renderer loaded below it.
+                    if (Renderers.INSTANCE.getCurrentRenderer() instanceof MobileGluesRenderer) {
+                        String layer = DIR_NATIVE_LIB + "/libSimpleFPEWrapper.so";
+                        envMap.put("SFPEW_LAYER", "1");
+                        envMap.put("SFPEW_EGL", DIR_NATIVE_LIB + "/libmobileglues.so");
+                        envMap.put("SDL_OPENGL_LIBRARY", layer);
+                        envMap.put("SDL_EGL_LIBRARY", layer);
+                    }
+                }
             }
 
             envMap.put("ZALITH_VERSION_CODE", String.valueOf(ZHTools.getVersionCode()));
@@ -365,7 +392,7 @@ public final class JREUtils {
             String runtimeHome,
             Version gameVersion,
             final List<String> JVMArgs,
-            final String userArgsString
+            final String userArgsString, RuntimeAssets assets
     ) {
         List<String> userArgs = getJavaArgs(runtimeHome, userArgsString);
         //Remove arguments that can interfere with the good working of the launcher
@@ -383,23 +410,31 @@ public final class JREUtils {
         // Overridden by us to specify the exact number of cores that the android system has
         purgeArg(userArgs, "-XX:ActiveProcessorCount");
 
-        userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
+        if (gameVersion == null) userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
 
         //Add automatically generated args
         userArgs.add("-Xms" + AllSettings.getRamAllocation().getValue().getValue() + "M");
         userArgs.add("-Xmx" + AllSettings.getRamAllocation().getValue().getValue() + "M");
-        if (Renderers.INSTANCE.isCurrentRendererValid()) userArgs.add("-Dorg.lwjgl.opengl.libname=" + loadGraphicsLibrary());
+        if (Renderers.INSTANCE.isCurrentRendererValid()) {
+            String glLibrary = "1".equals(Os.getenv("SFPEW_LAYER"))
+                    ? DIR_NATIVE_LIB + "/libSimpleFPEWrapper.so" : loadGraphicsLibrary();
+            userArgs.add("-Dorg.lwjgl.opengl.libname=" + glLibrary);
+        }
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
         // that we ship with Java (since it may be older than what's needed)
-        userArgs.add("-Dorg.lwjgl.freetype.libname="+ DIR_NATIVE_LIB +"/libfreetype.so");
+        String lwjglDir = assets.getNatives().getAbsolutePath();
+        userArgs.add("-Dorg.lwjgl.librarypath=" + lwjglDir);
+        userArgs.add("-Dorg.lwjgl.freetype.libname=" + lwjglDir + "/libfreetype.so");
+        userArgs.add("-Dorg.lwjgl.openal.libname=" + DIR_NATIVE_LIB + "/libopenal.so");
+        userArgs.add("-Dorg.lwjgl.spvc.libname=spirv-cross-c-shared");
+        userArgs.add("-Dorg.lwjgl.system.allocator=system");
 
         // Some phones are not using the right number of cores, fix that
         userArgs.add("-XX:ActiveProcessorCount=" + java.lang.Runtime.getRuntime().availableProcessors());
 
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());
-        System.out.println(JVMArgs);
         for (int i = 0; i < userArgs.size(); i++) {
             String arg = userArgs.get(i);
             if (arg.startsWith("--accessToken")) {
@@ -428,19 +463,33 @@ public final class JREUtils {
             final List<String> JVMArgs,
             final String userArgsString
     ) throws Throwable {
-        String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
+        RuntimeProfile profile = new RuntimeProfile(java.util.Collections.emptyList(), runtime.javaVersion);
+        launchWithUtils(activity, runtime, gameVersion, JVMArgs, userArgsString,
+                new RuntimeAssets(activity, profile), false);
+    }
 
+    public static void launchWithUtils(AppCompatActivity activity, Runtime runtime, Version gameVersion,
+            List<String> JVMArgs, String userArgsString, RuntimeAssets assets, boolean mali) throws Throwable {
+        String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
         relocateLibPath(runtime, runtimeHome);
+        LD_LIBRARY_PATH = assets.getNatives().getAbsolutePath() + ":" + LD_LIBRARY_PATH;
 
         initLdLibraryPath(runtimeHome);
 
-        setEnv(runtimeHome, runtime, gameVersion);
+        setEnv(runtimeHome, runtime, gameVersion, mali, assets.getProfile().sdl);
 
+        if (assets.getProfile().sdl) {
+            RendererInterface renderer = Renderers.INSTANCE.getCurrentRenderer();
+            if (renderer instanceof MobileGluesRenderer && ((MobileGluesRenderer) renderer).getPreferVulkan()
+                    && !prepareVulkan()) {
+                throw new IllegalStateException("Vulkan loader unavailable. Select MobileGlues in Video settings.");
+            }
+        }
         initJavaRuntime(runtimeHome);
 
         initGraphicAndSoundEngine(gameVersion != null);
 
-        launchJavaVM(activity, runtimeHome, gameVersion, JVMArgs, userArgsString);
+        launchJavaVM(activity, runtimeHome, gameVersion, JVMArgs, userArgsString, assets);
     }
 
     /**
@@ -660,6 +709,7 @@ public final class JREUtils {
             return -3;
         }
     }
+    private static native boolean prepareVulkan();
     public static native int chdir(String path);
     public static native boolean dlopen(String libPath);
     public static native void setLdLibraryPath(String ldLibraryPath);

@@ -31,13 +31,15 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <ImageView
+                <TextView
                     android:id="@+id/title"
                     android:layout_width="0dp"
                     android:layout_height="@dimen/_28sdp"
                     android:layout_marginTop="@dimen/_16sdp"
-                    android:src="@drawable/app_name_title"
-                    android:scaleType="centerInside"
+                    android:text="@string/zzz_title"
+                    android:textStyle="bold"
+                    android:textSize="@dimen/_18ssp"
+                    android:gravity="center"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"

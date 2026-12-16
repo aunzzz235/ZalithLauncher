@@ -1,65 +1,61 @@
-<div align="center">
-    <img width="256" src="ZalithLauncher/src/main/res/drawable/app_name_title.png"></img>
-</div>
+# ZzZ Launcher
 
-<div align="center">
+**Versi modifikasi tidak resmi** untuk Android ARM64, berbasis antarmuka dan kontrol Zalith Launcher 1. Versi `1.4.1.4-zzz.1` menggunakan ID aplikasi `com.zzz.launcher` dan kode versi `141401`. Kelas Java, namespace resource dan simbol JNI tetap memakai nama internal asal agar jembatan native dan kontrol lama tetap bekerja.
 
-[![Android CI](https://github.com/ZalithLauncher/ZalithLauncher/actions/workflows/android.yml/badge.svg)](https://github.com/ZalithLauncher/ZalithLauncher/actions/workflows/android.yml)
-![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher/total)
-[![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)
+APK debug menargetkan Android 14 (API 34) dengan versi minimum Android 8 (API 26). Dukungan game 26.3 dan 26.4 masih perlu uji pada perangkat nyata. Baca [hasil uji dan batasan](HASIL-UJI.md) sebelum memasang.
 
-</div>
+## Mencoba game
 
-- <a href="/README_ZH_CN.md">简体中文</a>丨<a href="/README-ZH_TW.md">繁體中文</a>
-- Zalith Launcher is a Minecraft launcher based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) that runs [Minecraft: Java Edition](https://www.minecraft.net/) on Android devices.
-- Zalith Launcher aims to enhance user experience by redesigning the app interface, adding more practical features, and lowering the barrier to entry, making it easier for more people to enjoy Minecraft.
+1. Gunakan perangkat Android dengan ABI `arm64-v8a`. Utamakan perangkat dengan ukuran halaman memori 4 KB. Cadangkan dunia dan pengaturan jika memakai folder game lama.
+2. Pasang APK debug. ID aplikasi yang terpisah memungkinkan instalasi berdampingan dengan Zalith. Data privat masing-masing aplikasi terpisah. Tunggu ekstraksi komponen awal dan pastikan Java **Internal-25** tersedia.
+3. Gunakan akun yang memiliki Minecraft Java Edition. Pilih rilis vanilla **26.3** atau **26.4** melalui menu unduhan Zalith 1. Game dan asetnya diunduh dari sumber masing-masing. Arsip proyek dan APK ini tidak berisi klien Minecraft.
+4. Mulai dengan **MobileGlues**, termasuk pada GPU Mali. Gunakan **Vulkan (SDL3)** hanya pada perangkat dengan dukungan driver yang memadai. Jika layar hitam atau pemuatan Vulkan gagal, pilih kembali MobileGlues dan mulai ulang game. Pilihan **Vulkan Zink** lama menjalankan OpenGL melalui Zink dan berbeda dari Vulkan langsung milik game.
+5. Luncurkan game tanpa mod terlebih dahulu. Saat melapor, sertakan versi Android, GPU, ukuran halaman, renderer, versi game, serta bagian log kegagalan yang sudah dibersihkan dari data akun dan token.
 
-> [!WARNING]
-> Attention! This project is only a **community remake**, just like PojavLauncher is developed based on [Boardwalk](https://github.com/zhuowei/Boardwalk).  
-> We are planning to build the official website [zalithlauncher.cn](https://zalithlauncher.cn). Please note, our website domain ends with `.cn`, not `.com`! **That is not our site!** We do not participate in, accept, or trust that site! Please be careful to distinguish it and protect your personal privacy!
+Untuk versi berbasis SDL, launcher menyesuaikan `preferredGraphicsBackend` pada `options.txt` di direktori game menjadi `"opengl"` atau `"vulkan"` sesuai pilihan di launcher. Jika memakai renderer bawaan lama, launcher memilih MobileGlues selama sesi SDL. Pilihan tersimpan untuk versi lama tetap dipertahankan. Plugin renderer pihak ketiga memerlukan pengujian terpisah. Pada Mali dan Immortalis yang dikenali melalui EGL, launcher mengutamakan driver Vulkan sistem.
 
-<h2 align="center">New Features</h2>
+## Perubahan dari Zalith 1
 
-- [x] Refactored app layout for improved aesthetics and usability.
-- [x] Built-in simple file manager to eliminate worries about Android permission restrictions!
-- [x] Better version management, customizable game directory location, allowing settings in external storage directories.
-- [x] Add more renderers, with support for renderer plugins!
-- [x] Download Mods, ModPacks, resource packs, saves, and shader packs directly within the launcher!
-- [x] Customizable virtual mouse icon and launcher background image.
-- [x] Light and dark themes available.
-- [x] And more features!
+| Bagian | Implementasi |
+| --- | --- |
+| UI dan input | Tata letak, editor, profil kontrol, mouse virtual dan alur navigasi Zalith 1 dipertahankan. Perubahan tampilan terbatas pada merek, keterangan modifikasi, kredit dan pilihan renderer. SDL menerima input dari jalur kontrol yang sama. |
+| Java | Paket ARM64 Java 25 dari Zalith 2, penanda versi 25.0.5.1. Java 8, 17 dan 21 tetap tersedia untuk profil lama. Profil SDL membutuhkan Java 25 atau lebih baru. |
+| LWJGL | Metadata pustaka menentukan pemilihan paket Android yang telah dimodifikasi oleh Zalith 2. Profil modern memakai 3.4.1 untuk permintaan LWJGL 3.4.3 dan 3.4.3-mojang. Jalur GLFW lama memakai 3.3.3 dengan lapisan LWJGLX untuk LWJGL 2. JAR LWJGL desktop dikecualikan dari classpath. |
+| JNA | 26.3 memakai native 5.17.0 dan 26.4 memakai native 5.19.1 untuk alias 5.19.1-mojang. Hal ini menghindari permintaan AAR Mojang yang tidak tersedia. |
+| SDL dan grafis | Jembatan SDL3 untuk SurfaceView dan TextureView, kompatibilitas SDL2, MobileGlues, SimpleFPEWrapper, OpenAL, Vulkan, shaderc, VMA dan SPIRV-Cross. |
+| Integritas | Gradle menghasilkan daftar SHA-256 komponen runtime. Launcher memeriksa file yang dipilih dan mengekstrak ulang komponen yang rusak di penyimpanan privat. |
 
-<h2 align="center">Screenshots</h2>
+## Build lokal
 
-![Screenshot1](/.github/images/Screenshot_Launcher_Light_EN_US.jpg)
-![Screenshot2](/.github/images/Screenshot_Launcher_Dark_EN_US.jpg)
-![Screenshot3](/.github/images/Screenshot_Game_EN_US.jpg)
+Gunakan Linux x86-64 dengan JDK 21, Python 3.10+, kompilator C, Bash, unzip, Android SDK command-line tools, `ANDROID_HOME` dan `JAVA_HOME`. JDK 21 digunakan untuk kompilasi launcher. Java 25 untuk game sudah ada di aset proyek. Gradle Wrapper 8.11.1 mengunduh dependensi pada build pertama. Siapkan lisensi SDK dengan `sdkmanager --licenses` jika diperlukan.
 
-<h2 align="center">License</h2>
+```bash
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+  "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+chmod +x gradlew
+bash tools/test-host.sh
+./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process clean :ZalithLauncher:assembleDebug
+apk=ZalithLauncher/build/outputs/apk/debug/ZalithLauncher-debug.apk
+python3 tools/verify_apk.py "$apk"
+```
 
-- Zalith Launcher is open source under the GPL v3 license.
+Untuk membandingkan tanda tangan metode dan field LWJGL dengan dua versi game, jalankan perintah berikut. Skrip mengambil metadata dan JAR resmi Mojang ke direktori sementara, memeriksa SHA-1, lalu membaca struktur kelas tanpa menjalankan game. Unduhan sekitar 84 MB.
 
-<h2 align="center">Special Thanks</h2>
+```bash
+python3 tools/test-clients.py "$apk"
+```
 
-This project uses several useful code libraries. Special thanks to them!
+Jika JAR sudah tersedia di komputer, pakai `python3 tools/check_lwjgl.py "$apk" /path/26.3.jar /path/26.4.jar` untuk pemeriksaan referensi secara lokal.
 
-#### Code Libraries Used by PojavLauncher
+## GitHub Actions
 
->- [Boardwalk](https://github.com/zhuowei/Boardwalk) (JVM Launcher): Unknown license / [Apache License 2.0](https://github.com/zhuowei/Boardwalk/blob/master/LICENSE) or GNU GPLv2.
->- Android Support Library: [Apache License 2.0](https://android.googlesource.com/platform/prebuilts/maven_repo/android/+/master/NOTICE.txt).
->- [GL4ES](https://github.com/PojavLauncherTeam/gl4es): [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE).
->- [OpenJDK](https://github.com/PojavLauncherTeam/openjdk-multiarch-jdk8u): [GNU GPLv2 License](https://openjdk.java.net/legal/gplv2+ce.html).
->- [LWJGL3](https://github.com/PojavLauncherTeam/lwjgl3): [BSD-3 License](https://github.com/LWJGL/lwjgl3/blob/master/LICENSE.md).
->- [LWJGLX](https://github.com/PojavLauncherTeam/lwjglx) (LWJGL2 API compatibility layer for LWJGL3): Unknown license.
->- [Mesa 3D Graphics Library](https://gitlab.freedesktop.org/mesa/mesa): [MIT License](https://docs.mesa3d.org/license.html).
->- [pro-grade](https://github.com/pro-grade/pro-grade) (Java Sandbox Security Manager): [Apache License 2.0](https://github.com/pro-grade/pro-grade/blob/master/LICENSE.txt).
->- [bhook](https://github.com/bytedance/bhook) (For exit code capture): [MIT License](https://github.com/bytedance/bhook/blob/main/LICENSE).
->- [libepoxy](https://github.com/anholt/libepoxy): [MIT License](https://github.com/anholt/libepoxy/blob/master/COPYING).
->- [virglrenderer](https://github.com/PojavLauncherTeam/virglrenderer): [MIT License](https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/master/COPYING).
+Gunakan isi direktori **ZzZ-Launcher** sebagai root repositori, termasuk folder tersembunyi `.github`. [Workflow ARM64](.github/workflows/android.yml) berjalan saat push, pull request atau melalui **Actions → ZzZ Launcher ARM64 → Run workflow**. Saat menjalankan manual, opsi `check_clients` mengaktifkan pemeriksaan JAR Mojang. Artefak berisi APK debug dan SHA-256. Tidak diperlukan kunci rilis. Tanpa `CURSEFORGE_API_KEY`, fitur CurseForge dinonaktifkan oleh launcher.
 
-#### Additional Code Libraries Used by Zalith Launcher
+Gradle membuat keystore debug lokal. Runner baru dapat memakai sertifikat berbeda sehingga Android bisa menolak pembaruan langsung. Cadangkan data sebelum mengganti instalasi. Simpan kunci penandatanganan rilis pribadi di luar repositori. Keystore pengembang asli tidak dibagikan.
 
->- [HMCL](https://github.com/HMCL-dev/HMCL) (uses some source code): [GPL-3.0 License](https://github.com/HMCL-dev/HMCL/blob/main/LICENSE)
->- [CommonMark](https://github.com/thephpleague/commonmark) (for rendering Markdown text): [BSD-3-Clause License](https://github.com/thephpleague/commonmark/blob/2.5/LICENSE)
->- [AndroidViewAnimations](https://github.com/daimajia/AndroidViewAnimations) (uses part of the animation source code): [MIT License](https://github.com/daimajia/AndroidViewAnimations/blob/master/License)
->- [TapTargetView](https://github.com/KeepSafe/TapTargetView) (for creating onboarding guides): [Apache License 2.0](https://github.com/KeepSafe/TapTargetView/blob/master/LICENSE)
+## Sumber dan lisensi
+
+- Basis [Zalith Launcher 1, ed8a5c8](https://github.com/ZalithLauncher/ZalithLauncher/tree/ed8a5c873b25f19d08aef5bdfc1084fd9aff836c) oleh MovTery dan para kontributor, dengan fondasi PojavLauncher dan Boardwalk.
+- Backport dari [Zalith Launcher 2, a82ffd6](https://github.com/ZalithLauncher/ZalithLauncher2/tree/a82ffd63b77cac3803132b953c574f49bc32d793) mencakup modul LWJGL, komponen Java dan JNA, jembatan input, SDL, serta pustaka native ARM64.
+- Kode launcher didistribusikan di bawah [GNU GPL v3](LICENSE). Lihat juga [lisensi Zalith 2](LICENSE-Zalith-2), [ketentuan tambahan dan kredit Zalith 2](README-Zalith-2.md#-license), [kredit Zalith 1](README-Zalith-1.md) dan [catatan modifikasi](NOTICE-ZzZ.txt). Lisensi masing-masing pustaka tetap berlaku. Teks GPL dan kredit disertakan dalam aset APK. Saat membagikan APK, sertakan kode sumber yang bersesuaian dan pemberitahuan lisensinya.
+- Minecraft merupakan milik Mojang dan Microsoft. ZzZ Launcher dikembangkan secara independen.

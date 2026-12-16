@@ -1,0 +1,40 @@
+{
+  "id": "26.4",
+  "metadata_url": "https://piston-meta.mojang.com/v1/packages/bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a/26.4.json",
+  "metadata_sha1": "bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a",
+  "client": {
+    "sha1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
+    "size": 42626456,
+    "url": "https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar"
+  },
+  "java": 25,
+  "libraries": [
+    "net.java.dev.jna:jna-platform:5.19.1-mojang",
+    "net.java.dev.jna:jna:5.19.1-mojang",
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0",
+    "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang",
+    "org.lwjgl:lwjgl-openal:3.4.3-mojang",
+    "org.lwjgl:lwjgl-opengl:3.4.3-mojang",
+    "org.lwjgl:lwjgl-sdl:3.4.3-mojang",
+    "org.lwjgl:lwjgl-shaderc:3.4.3-mojang",
+    "org.lwjgl:lwjgl-spvc:3.4.3-mojang",
+    "org.lwjgl:lwjgl-stb:3.4.3-mojang",
+    "org.lwjgl:lwjgl-vma:3.4.3-mojang",
+    "org.lwjgl:lwjgl-vulkan:3.4.3-mojang",
+    "org.lwjgl:lwjgl:3.4.3-mojang"
+  ],
+  "jvm": [
+    "-XX:StackShadowPages=32",
+    "--enable-native-access=ALL-UNNAMED",
+    "--add-exports",
+    "java.base/jdk.internal.misc=ALL-UNNAMED",
+    "-Djava.library.path=${natives_directory}/java",
+    "-Djna.tmpdir=${natives_directory}/jna",
+    "-Dorg.lwjgl.system.SharedLibraryExtractPath=${natives_directory}/lwjgl",
+    "-Dio.netty.native.workdir=${natives_directory}/netty",
+    "-Dminecraft.launcher.brand=${launcher_name}",
+    "-Dminecraft.launcher.version=${launcher_version}",
+    "-cp",
+    "${classpath}"
+  ]
+}

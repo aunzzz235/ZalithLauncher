@@ -157,22 +157,6 @@ public final class Tools {
         return new File(version.getVersionPath(), version.getVersionName() + ".jar").getAbsolutePath();
     }
 
-    public static String getLWJGL3ClassPath() {
-        StringBuilder libStr = new StringBuilder();
-        File lwjgl3Folder = new File(PathManager.DIR_GAME_HOME, "lwjgl3");
-        File[] lwjgl3Files = lwjgl3Folder.listFiles();
-        if (lwjgl3Files != null) {
-            for (File file: lwjgl3Files) {
-                if (file.getName().endsWith(".jar")) {
-                    libStr.append(file.getAbsolutePath()).append(":");
-                }
-            }
-        }
-        // Remove the ':' at the end
-        libStr.setLength(libStr.length() - 1);
-        return libStr.toString();
-    }
-
     public static String generateLaunchClassPath(JMinecraftVersionList.Version info, Version minecraftVersion) {
         StringBuilder finalClasspath = new StringBuilder(); //versnDir + "/" + version + "/" + version + ".jar:";
 
@@ -515,6 +499,13 @@ public final class Tools {
 
                 // Inheriting Minecraft 1.13+ with append custom args
                 if (inheritsVer.arguments != null && customVer.arguments != null) {
+                    if (customVer.arguments.jvm != null) {
+                        List<Object> jvm = new ArrayList<>();
+                        if (inheritsVer.arguments.jvm != null) jvm.addAll(Arrays.asList(inheritsVer.arguments.jvm));
+                        jvm.addAll(Arrays.asList(customVer.arguments.jvm));
+                        inheritsVer.arguments.jvm = jvm.toArray();
+                    }
+                    if (customVer.arguments.game == null) customVer.arguments.game = new Object[0];
                     List totalArgList = new ArrayList(Arrays.asList(inheritsVer.arguments.game));
 
                     int nskip = 0;

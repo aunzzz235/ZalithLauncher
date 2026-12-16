@@ -1,4 +1,4 @@
-import com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+import java.security.MessageDigest
 import com.android.build.gradle.tasks.MergeSourceSetFolders
 import com.github.megatronking.stringfog.plugin.StringFogExtension
 
@@ -52,24 +52,9 @@ android {
     namespace = nameId
     compileSdk = 34
 
-    signingConfigs {
-        create("releaseBuild") {
-            val pwd = System.getenv("MOVTERY_KEYSTORE_PASSWORD")
-            storeFile = file("movtery-key.jks")
-            storePassword = pwd
-            keyAlias = "mtp"
-            keyPassword = pwd
-        }
-        create("customDebug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
-
     defaultConfig {
-        applicationId = nameId
+        applicationId = "com.zzz.launcher"
+        ndk { abiFilters += "arm64-v8a" }
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
@@ -79,15 +64,13 @@ android {
     }
 
     buildTypes {
-        val storageProviderId = "$nameId.storage_provider"
+        val storageProviderId = "${defaultConfig.applicationId}.storage_provider"
 
         getByName("debug") {
-            applicationIdSuffix = ".debug"
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("customDebug")
-            resValue("string", "storageProviderAuthorities", "$storageProviderId.debug")
+            resValue("string", "storageProviderAuthorities", storageProviderId)
         }
         create("proguard") {
             initWith(getByName("debug"))
@@ -103,56 +86,39 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
             resValue("string", "storageProviderAuthorities", storageProviderId)
-            signingConfig = signingConfigs.getByName("releaseBuild")
         }
     }
 
     sourceSets["main"].java.srcDirs(generatedZalithDir)
 
+    val versions = listOf("3.3.3", "3.4.1")
+    versions.forEach { version ->
+        sourceSets["main"].assets.srcDir(rootProject.file("LWJGL/$version/build/runtime-assets"))
+    }
     androidComponents {
         onVariants { variant ->
-            variant.outputs.forEach { output ->
-                if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
-                    afterEvaluate {
-                        val task = tasks.named("merge${variantName}Assets").get() as MergeSourceSetFolders
-                        task.doLast {
-                            val arch = System.getProperty("arch", "all")
-                            val assetsDir = task.outputDir.get().asFile
-                            val jreList = listOf("jre-8", "jre-17", "jre-21")
-                            println("arch:$arch")
-                            jreList.forEach { jreVersion ->
-                                val runtimeDir = File("$assetsDir/components/$jreVersion")
-                                println("runtimeDir:${runtimeDir.absolutePath}")
-                                runtimeDir.listFiles()?.forEach {
-                                    if (arch != "all" && it.name != "version" && !it.name.contains("universal") && it.name != "bin-${arch}.tar.xz") {
-                                        println("delete:${it} : ${it.delete()}")
-                                    }
-                                }
-                            }
-                        }
+            val name = variant.name.replaceFirstChar { it.uppercaseChar() }
+            tasks.matching { it.name == "merge${name}Assets" }.configureEach {
+                dependsOn(":LWJGL:buildLwjgl")
+                // LWJGL ships native libraries as assets in multi-ABI AARs.
+                val merge = this as MergeSourceSetFolders
+                doLast {
+                    val root = merge.outputDir.get().asFile.resolve("app_runtime/lwjgl")
+                    versions.forEach { version ->
+                        val natives = root.resolve("$version/natives")
+                        check(natives.resolve("arm64-v8a/liblwjgl.so").isFile)
+                        natives.listFiles()?.filter { it.isDirectory && it.name != "arm64-v8a" }
+                            ?.forEach { check(it.deleteRecursively()) }
                     }
-
-                    (output.getFilter(ABI)?.identifier ?: "all").let { abi ->
-                        val baseName = "$launcherName-${if (variant.buildType == "release") defaultConfig.versionName else "Debug-${defaultConfig.versionName}"}"
-                        output.outputFileName = if (abi == "all") "$baseName.apk" else "$baseName-$abi.apk"
-                    }
-                }
-            }
-        }
-    }
-
-    splits {
-        val arch = System.getProperty("arch", "all")
-        if (arch != "all") {
-            abi {
-                isEnable = true
-                reset()
-                when (arch) {
-                    "arm" -> include("armeabi-v7a")
-                    "arm64" -> include("arm64-v8a")
-                    "x86" -> include("x86")
-                    "x86_64" -> include("x86_64")
+                    val runtime = root.parentFile
+                    val manifest = runtime.resolve("sha256.txt")
+                    val lines = runtime.walkTopDown().filter { it.isFile && it != manifest }
+                        .map { file ->
+                            val hash = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                                .joinToString("") { "%02x".format(it) }
+                            "$hash  ${file.relativeTo(runtime).invariantSeparatorsPath}"
+                        }.sorted().toList()
+                    manifest.writeText(lines.joinToString("\n", postfix = "\n"))
                 }
             }
         }

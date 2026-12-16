@@ -222,7 +222,9 @@ EXTERNAL_API void pojavSwapBuffers() {
 
 }
 
+extern bool sdlBridgeIsRenderActive(void);
 EXTERNAL_API void pojavMakeCurrent(void* window) {
+    if (sdlBridgeIsRenderActive()) return;
     if (pojav_environ->config_renderer == RENDERER_VK_ZINK
      || pojav_environ->config_renderer == RENDERER_GL4ES)
     {
@@ -244,6 +246,13 @@ EXTERNAL_API void* pojavCreateContext(void* contextSrc) {
         return virglCreateContext(contextSrc);
 
     return br_init_context((basic_render_window_t*)contextSrc);
+}
+
+JNIEXPORT jboolean JNICALL
+Java_net_kdt_pojavlaunch_utils_JREUtils_prepareVulkan(JNIEnv *env, jclass clazz) {
+    load_vulkan();
+    const char *ptr = getenv("VULKAN_PTR");
+    return ptr && strtoull(ptr, NULL, 16) != 0;
 }
 
 void* maybe_load_vulkan() {
@@ -268,6 +277,9 @@ void calculateFPS() {
         frameCount = 0;
     }
 }
+
+EXTERNAL_API JNIEXPORT void JNICALL
+Java_org_lwjgl_vulkan_VK_updateFps(JNIEnv *env, jclass clazz) { calculateFPS(); }
 
 EXTERNAL_API JNIEXPORT jint JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_getCurrentFps(JNIEnv *env, jclass clazz) {

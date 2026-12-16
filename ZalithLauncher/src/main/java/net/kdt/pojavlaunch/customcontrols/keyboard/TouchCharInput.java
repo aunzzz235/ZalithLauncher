@@ -4,6 +4,8 @@ package net.kdt.pojavlaunch.customcontrols.keyboard;
 import static android.content.Context.INPUT_METHOD_SERVICE;
 
 import android.content.Context;
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
+import org.libsdl.app.SDLActivity;
 import android.text.Editable;
 import android.text.Selection;
 import android.util.AttributeSet;
@@ -62,6 +64,11 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
      * Toggle on and off the soft keyboard, depending of the state
      */
     public void switchKeyboardState(){
+        if (SdlBridge.getSdlEnabled() && SdlBridge.isSdlRenderActive()) {
+            if (SDLActivity.isUsingSDLTextEdit()) SDLActivity.disableSDLEditKeyboard();
+            else SDLActivity.enableSDLEditKeyboard();
+            return;
+        }
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
         // Allow, regardless of whether or not a hardware keyboard is declared
         if(hasFocus()){
