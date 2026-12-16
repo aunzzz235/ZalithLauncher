@@ -49,7 +49,7 @@ abstract class AbstractResourceDownloadFragment(
     private val classify: Classify,
     private val categoryList: List<Category>,
     private val showModloader: Boolean,
-    private val recommendedPlatform: Platform = Platform.CURSEFORGE
+    private val recommendedPlatform: Platform = if (classify == Classify.WORLD) Platform.CURSEFORGE else Platform.MODRINTH
 ) : FragmentWithAnim(R.layout.fragment_download_resource) {
     private lateinit var binding: FragmentDownloadResourceBinding
 
@@ -57,7 +57,7 @@ abstract class AbstractResourceDownloadFragment(
     private lateinit var mSortAdapter: ObjectSpinnerAdapter<Sort>
     private lateinit var mCategoryAdapter: ObjectSpinnerAdapter<Category>
     private lateinit var mModLoaderAdapter: ObjectSpinnerAdapter<ModLoader>
-    private var mCurrentPlatform: Platform = Platform.CURSEFORGE
+    private var mCurrentPlatform: Platform = recommendedPlatform
     private val mFilters: Filters = Filters()
 
     private val mInfoAdapter = InfoAdapter(parentFragment,
@@ -115,6 +115,11 @@ abstract class AbstractResourceDownloadFragment(
             backToTop.setOnClickListener { recyclerView.smoothScrollToPosition(0) }
 
             searchView.setOnClickListener { search() }
+            z3ToggleFilters.setOnClickListener {
+                closeSpinner()
+                operateLayout.visibility = if (operateLayout.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }
+            statusText.setOnClickListener { search() }
             nameEdit.doAfterTextChanged { text ->
                 mFilters.name = text?.toString() ?: ""
             }
@@ -138,6 +143,7 @@ abstract class AbstractResourceDownloadFragment(
             }
             selectedMcVersionView.setOnLongClickListener {
                 selectedMcVersionView.text = null
+                mFilters.mcVersion = null
                 true
             }
         }
@@ -212,6 +218,12 @@ abstract class AbstractResourceDownloadFragment(
         EventBus.getDefault().register(this)
     }
 
+    override fun onDestroyView() {
+        mTaskInProgress?.cancel(true)
+        mTaskInProgress = null
+        super.onDestroyView()
+    }
+
     override fun onStop() {
         closeSpinner()
         super.onStop()
@@ -229,7 +241,7 @@ abstract class AbstractResourceDownloadFragment(
     private fun onSearchError(error: Int) {
         binding.apply {
             statusText.text = when (error) {
-                ERROR_INTERNAL -> getString(R.string.download_search_failed)
+                ERROR_INTERNAL -> if (mCurrentPlatform == Platform.CURSEFORGE) getString(R.string.z3_curseforge_error) else getString(R.string.z3_search_error)
                 ERROR_PLATFORM_NOT_SUPPORTED -> getString(R.string.download_search_platform_not_supported)
                 else -> getString(R.string.download_search_no_result)
             }
@@ -293,6 +305,7 @@ abstract class AbstractResourceDownloadFragment(
             mTaskInProgress = null
         }
         this.mLastPage = false
+        mCurrentResult = null
         mTaskInProgress = SelfReferencingFuture(SearchApiTask(null))
             .startOnExecutor(TaskExecutors.getDefault())
     }
@@ -337,7 +350,7 @@ abstract class AbstractResourceDownloadFragment(
                 val result: SearchResult? = mCurrentPlatform.helper.search(classify, mFilters, mPreviousResult ?: SearchResult())
 
                 TaskExecutors.runInUIThread {
-                    if (myFuture.isCancelled) return@runInUIThread
+                    if (myFuture.isCancelled || !isAdded || view == null) return@runInUIThread
                     mTaskInProgress = null
 
                     when {
@@ -369,12 +382,14 @@ abstract class AbstractResourceDownloadFragment(
                 }
             }.getOrElse { e ->
                 TaskExecutors.runInUIThread {
+                    if (myFuture.isCancelled || !isAdded || view == null) return@runInUIThread
+                    mTaskInProgress = null
                     mInfoAdapter.setItems(MOD_ITEMS_EMPTY)
                     Logging.e("SearchTask", Tools.printToString(e))
                     if (e is PlatformNotSupportedException) {
                         onSearchError(ERROR_PLATFORM_NOT_SUPPORTED)
                     } else {
-                        onSearchError(ERROR_NO_RESULTS)
+                        onSearchError(ERROR_INTERNAL)
                     }
                 }
             }

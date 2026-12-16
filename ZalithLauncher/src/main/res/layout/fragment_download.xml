@@ -8,20 +8,10 @@
     tools:ignore="ContentDescription">
 
     <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/download_viewpager"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="@dimen/_minus4sdp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/classify_layout"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:id="@+id/download_viewpager" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/classify_layout" app:layout_constraintBottom_toBottomOf="parent"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/classify_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent">
+        android:id="@+id/classify_layout" android:layout_width="0dp" android:layout_height="42dp" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
 
         <View
             android:id="@+id/classify_shadowView"
@@ -33,27 +23,17 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <com.angcyo.tablayout.DslTabLayout
-            android:id="@+id/classify_tab"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:background="@color/menu_overlay"
-            app:layout_constraintEnd_toStartOf="@+id/classify_shadowView"
-            app:layout_constraintStart_toStartOf="parent"
-            app:tab_draw_indicator="true"
-            app:tab_indicator_enable_flow="true"
-            app:tab_indicator_drawable="@drawable/selector_bar_vertical"
-            app:tab_indicator_x_offset="@dimen/_4sdp"
-            app:tab_orientation="VERTICAL">
+            android:id="@+id/classify_tab" android:layout_width="0dp" android:layout_height="match_parent" android:background="@color/menu_overlay" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:tab_orientation="HORIZONTAL" app:tab_draw_indicator="true" app:tab_indicator_drawable="@drawable/selector_bar_horizontal">
 
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:padding="5dp">
 
                 <ImageView
                     android:id="@+id/mod_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
                     android:background="@android:color/transparent"
@@ -63,7 +43,7 @@
                     app:srcCompat="@drawable/ic_profile_mods" />
 
                 <TextView
-                    android:layout_width="@dimen/_70sdp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_8sdp"
@@ -75,12 +55,12 @@
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:padding="5dp">
 
                 <ImageView
                     android:id="@+id/modpack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
                     android:background="@android:color/transparent"
@@ -102,12 +82,12 @@
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:padding="5dp">
 
                 <ImageView
                     android:id="@+id/resource_pack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
                     android:background="@android:color/transparent"
@@ -129,12 +109,12 @@
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:padding="5dp">
 
                 <ImageView
                     android:id="@+id/world_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
                     android:background="@android:color/transparent"
@@ -156,12 +136,12 @@
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:padding="5dp">
 
                 <ImageView
                     android:id="@+id/shader_pack_image"
-                    android:layout_width="@dimen/_28sdp"
-                    android:layout_height="@dimen/_28sdp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="@dimen/_4sdp"
                     android:background="@android:color/transparent"

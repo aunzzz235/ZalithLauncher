@@ -41,10 +41,43 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        binding.z3WallpaperOptions.setOnClickListener {
+            val host = requireActivity()
+            val prefs = host.getSharedPreferences("z3_ui", android.content.Context.MODE_PRIVATE)
+            val panel = android.widget.LinearLayout(host).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                val pad = (16 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+            val fit = android.widget.RadioGroup(host)
+            arrayOf("Fill", "Fit", "Stretch").forEachIndexed { index, label ->
+                fit.addView(android.widget.RadioButton(host).apply { id = index + 101; text = label })
+            }
+            fit.check(prefs.getInt("wallpaper_fit", 0).coerceIn(0, 2) + 101)
+            panel.addView(fit)
+            val label = android.widget.TextView(host).apply { text = "Brightness (20–100%)" }
+            val brightness = android.widget.SeekBar(host).apply {
+                max = 80
+                progress = prefs.getInt("wallpaper_brightness", 85).coerceIn(20, 100) - 20
+            }
+            panel.addView(label); panel.addView(brightness)
+            androidx.appcompat.app.AlertDialog.Builder(host).setTitle(R.string.z3_wallpaper_options).setView(panel)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    prefs.edit().putInt("wallpaper_fit", fit.checkedRadioButtonId - 101).putInt("wallpaper_brightness", brightness.progress + 20).apply()
+                    (host as? LauncherActivity)?.refreshZ3Wallpaper()
+                }.setNeutralButton("Reset") { _, _ ->
+                    val manager = com.movtery.zalithlauncher.feature.background.BackgroundManager
+                    val map = com.movtery.zalithlauncher.feature.background.BackgroundType.entries.associateWith { type -> manager.properties.getProperty(type.name, manager.NULL) }.toMutableMap()
+                    map[com.movtery.zalithlauncher.feature.background.BackgroundType.MAIN_MENU] = manager.NULL
+                    manager.saveProperties(map)
+                    prefs.edit().remove("wallpaper_fit").remove("wallpaper_brightness").apply()
+                    (host as? LauncherActivity)?.refreshZ3Wallpaper()
+                }.setNegativeButton(android.R.string.cancel, null).show()
+        }
         binding.z3Orientation.setOnClickListener {
             val host = requireActivity()
             val prefs = host.getSharedPreferences("z3_ui", android.content.Context.MODE_PRIVATE)
-            val selected = prefs.getInt("orientation", 0).coerceIn(0, 2)
+            val selected = prefs.getInt("orientation", 1).coerceIn(0, 2)
             androidx.appcompat.app.AlertDialog.Builder(host)
                 .setTitle(R.string.z3_orientation)
                 .setSingleChoiceItems(arrayOf("Portrait", "Landscape", "Auto"), selected) { dialog, which ->

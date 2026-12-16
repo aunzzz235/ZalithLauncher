@@ -1,10 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="@dimen/_6sdp" />
-            <solid android:color="@color/background_item_selected" />
-        </shape>
-    </item>
-</layer-list>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="@color/background_item_selected"/><corners android:radius="9dp"/><stroke android:width="1dp" android:color="#7066A9EE"/></shape>

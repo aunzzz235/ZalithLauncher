@@ -1,0 +1,2 @@
+# Z3 v5 UI
+Landscape default, full wallpaper home, collapsible icon rail, preserved legacy features. Vector wallpaper is an approximation, not the concept image. Built-in Ely.by/LittleSkin, full-width search and optional filters, default Modrinth where supported, shared navy theme and wallpaper options. API and device tests remain necessary. CurseForge requires valid API key; browser OAuth, release signing, full Z2 fidelity and pause/resume remain outstanding.

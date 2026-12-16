@@ -201,7 +201,9 @@ class VersionsListFragment : FragmentWithAnim(R.layout.fragment_versions_list) {
                 }
             }
 
-            val currentIndex = it.refreshVersions(getVersions())
+            val shownVersions = getVersions()
+            binding.z3NoVersions.visibility = if (shownVersions.isEmpty()) View.VISIBLE else View.GONE
+            val currentIndex = it.refreshVersions(shownVersions)
             binding.versions.scrollToPosition(currentIndex)
             binding.versions.scheduleLayoutAnimation()
         }

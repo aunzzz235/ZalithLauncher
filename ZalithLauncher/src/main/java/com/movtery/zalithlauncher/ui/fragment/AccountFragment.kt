@@ -235,6 +235,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
         mAccountsData.addAll(AccountsManager.allAccounts)
 
         this.mAccountAdapter.notifyDataSetChanged()
+        binding.z3NoAccounts.visibility = if (mAccountsData.isEmpty()) View.VISIBLE else View.GONE
         binding.accountsRecycler.scheduleLayoutAnimation()
     }
 
@@ -300,7 +301,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
     }
 
     private fun otherLogin(index: Int) {
-        val server = mOtherServerList[index]
+        val server = mOtherServerList.getOrNull(index) ?: return
         OtherLoginDialog(requireActivity(), server,
             object : OtherLoginHelper.OnLoginListener {
                 override fun onLoading() {
@@ -335,9 +336,25 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             }).show()
     }
 
+    private fun builtInProviders(): List<Server> = listOf(
+        Server().apply {
+            serverName = "Ely.by"
+            baseUrl = "https://authserver.ely.by/api/authlib-injector"
+            register = "https://account.ely.by/register"
+        },
+        Server().apply {
+            serverName = "LittleSkin"
+            baseUrl = "https://littleskin.cn/api/yggdrasil"
+            register = "https://littleskin.cn/auth/register"
+        }
+    )
+    private fun isBuiltInProvider(server: Server): Boolean = builtInProviders().any {
+        it.baseUrl.trimEnd('/') == server.baseUrl.trimEnd('/')
+    }
     private fun refreshOtherServer() {
         Task.runTask {
             mOtherServerList.clear()
+            mOtherServerList.addAll(builtInProviders())
             if (mOtherServerConfigFile.exists()) {
                 runCatching {
                     val serverConfig = Tools.GLOBAL_GSON.fromJson(
@@ -346,11 +363,12 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                     )
                     mOtherServerConfig = serverConfig
                     serverConfig.server.forEach { server ->
-                        mOtherServerList.add(server)
+                        if (mOtherServerList.none { it.baseUrl.trimEnd('/') == server.baseUrl.trimEnd('/') }) mOtherServerList.add(server)
                     }
                 }
             }
         }.ended(TaskExecutors.getAndroidUI()) {
+            if (!isAdded || view == null) return@ended
             //将外置服务器添加到账号类别选择栏上
             mOtherServerViewList.forEach { view ->
                 binding.accountTypeTab.removeView(view)
@@ -364,7 +382,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 val p8 = Tools.dpToPx(8f).toInt()
                 val view = ItemOtherServerBinding.inflate(layoutInflater)
                 view.text.text = server.serverName
-                view.root.setOnLongClickListener { v ->
+                if (!isBuiltInProvider(server)) view.root.setOnLongClickListener { v ->
                     refreshActionPopupWindow(v, ViewSingleActionPopupBinding.inflate(LayoutInflater.from(activity)).apply {
                         icon.setImageDrawable(
                             ContextCompat.getDrawable(requireActivity(), R.drawable.ic_menu_delete_forever)
