@@ -36,6 +36,7 @@ import com.movtery.zalithlauncher.utils.file.FileTools
 import com.movtery.zalithlauncher.utils.file.PasteFile
 import net.kdt.pojavlaunch.CustomControlsActivity
 import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.customcontrols.Z3ControlImporter
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
 import org.greenrobot.eventbus.EventBus
 import java.io.File
@@ -77,12 +78,12 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
             uris?.let { uriList ->
                 val context = requireContext()
                 val dialog = ZHTools.showTaskRunningDialog(context)
-                val converted = mutableListOf<net.kdt.pojavlaunch.customcontrols.Z3ControlImporter.Result>()
+                val converted = mutableListOf<Z3ControlImporter.Result>()
                 val failures = mutableListOf<String>()
                 Task.runTask {
                     uriList.forEach { uri ->
                         runCatching {
-                            val result = net.kdt.pojavlaunch.customcontrols.Z3ControlImporter.read(context, uri)
+                            val result = Z3ControlImporter.read(context, uri)
                             if (result == null) {
                                 FileTools.copyFileInBackground(context, uri, File(PathManager.DIR_CTRLMAP_PATH).absolutePath)
                             } else converted.add(result)

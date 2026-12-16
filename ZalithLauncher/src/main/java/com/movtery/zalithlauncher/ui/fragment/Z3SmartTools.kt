@@ -9,6 +9,7 @@ import com.movtery.zalithlauncher.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.utils.path.PathManager
 import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper
 import net.kdt.pojavlaunch.prefs.LauncherPreferences
 import java.io.File
 import java.io.RandomAccessFile
@@ -76,7 +77,7 @@ object Z3SmartTools {
             .setMessage("Clear only cached text and add-on metadata. Worlds, mods, runtimes, accounts and configuration remain untouched. Do this only when no downloads are running.")
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton("Clear"){_,_->
-                if(net.kdt.pojavlaunch.progresskeeper.ProgressKeeper.getTaskCount()!=0) {
+                if(ProgressKeeper.getTaskCount()!=0) {
                     android.widget.Toast.makeText(context,"Wait for active tasks to finish.",android.widget.Toast.LENGTH_SHORT).show()
                 } else {
                     val dirs=listOf(File(PathManager.DIR_CACHE_STRING),File(PathManager.DIR_ADDONS_INFO_CACHE))
