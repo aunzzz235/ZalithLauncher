@@ -702,4 +702,14 @@
     <string name="z3_import_confirm">Import files into %1$s? Install the correct Minecraft version and mod loader first. Existing files will not be overwritten.</string>
     <string name="z3_import_complete">Imported %1$d files.</string>
     <string name="z3_import_failed">Import failed: %1$s</string>
+    <string name="z3_home_title">Minecraft Java on Android</string>
+    <string name="z3_home_subtitle">Lightweight launcher · Your worlds, your way</string>
+    <string name="z3_library">Library</string>
+    <string name="z3_tools">Tools</string>
+    <string name="z3_active_account">Active account</string>
+    <string name="z3_nav_home">Home</string>
+    <string name="z3_nav_versions">Versions</string>
+    <string name="z3_nav_downloads">Downloads</string>
+    <string name="z3_nav_accounts">Accounts</string>
+    <string name="z3_nav_settings">Settings</string>
 </resources>

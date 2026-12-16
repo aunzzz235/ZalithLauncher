@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:ignore="ContentDescription">
+    android:background="#080F1C" tools:ignore="ContentDescription">
 
     <ImageView
         android:id="@+id/background_view"
@@ -13,7 +13,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/top_layout"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_40sdp"
+        android:layout_height="60dp"
         android:background="@color/background_menu_top"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -21,12 +21,12 @@
             android:id="@+id/app_title_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_12sdp"
+            android:layout_marginStart="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:textColor="@color/menu_bar_text"
-            android:textSize="@dimen/_16ssp"
+            android:textSize="20sp"
             android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/fork_notice"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -34,19 +34,19 @@
             android:id="@+id/fork_notice"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:layout_marginHorizontal="0dp"
             android:gravity="start|center_vertical"
             android:text="@string/zzz_fork_notice"
             android:textColor="@color/menu_bar_text"
-            android:textSize="@dimen/_10ssp"
+            android:textSize="11sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/download_button"
-            app:layout_constraintStart_toEndOf="@id/app_title_text"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toStartOf="@id/app_title_text"
+            app:layout_constraintTop_toBottomOf="@id/app_title_text" />
 
         <ImageButton
             android:id="@+id/download_button"
-            android:layout_width="@dimen/_40sdp"
+            android:layout_width="44dp"
             android:layout_height="0dp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_marginVertical="@dimen/_3sdp"
@@ -62,7 +62,7 @@
 
         <ImageButton
             android:id="@+id/setting_button"
-            android:layout_width="@dimen/_40sdp"
+            android:layout_width="44dp"
             android:layout_height="0dp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_marginVertical="@dimen/_3sdp"
@@ -75,12 +75,19 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <LinearLayout android:id="@+id/z3_nav" android:layout_width="0dp" android:layout_height="56dp" android:orientation="horizontal" android:background="#0D1727" android:paddingHorizontal="4dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toTopOf="@id/progress_layout">
+ <TextView android:id="@+id/z3_nav_home" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp" android:drawableTint="#8BBEFF" android:drawablePadding="2dp" android:text="@string/z3_nav_home" android:textColor="#D9E9FF" android:textSize="10sp" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+<TextView android:id="@+id/z3_nav_versions" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp" android:drawableTint="#8BBEFF" android:drawablePadding="2dp" android:text="@string/z3_nav_versions" android:textColor="#D9E9FF" android:textSize="10sp" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+<TextView android:id="@+id/z3_nav_downloads" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp" android:drawableTint="#8BBEFF" android:drawablePadding="2dp" android:text="@string/z3_nav_downloads" android:textColor="#D9E9FF" android:textSize="10sp" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+<TextView android:id="@+id/z3_nav_accounts" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp" android:drawableTint="#8BBEFF" android:drawablePadding="2dp" android:text="@string/z3_nav_accounts" android:textColor="#D9E9FF" android:textSize="10sp" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+<TextView android:id="@+id/z3_nav_settings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp" android:drawableTint="#8BBEFF" android:drawablePadding="2dp" android:text="@string/z3_nav_settings" android:textColor="#D9E9FF" android:textSize="10sp" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+ </LinearLayout>
     <!-- Holding most of the dynamic content -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/progress_layout"
+        app:layout_constraintBottom_toTopOf="@id/z3_nav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_layout" />
 

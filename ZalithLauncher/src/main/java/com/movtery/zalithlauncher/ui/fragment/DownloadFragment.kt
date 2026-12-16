@@ -40,6 +40,7 @@ class DownloadFragment : FragmentWithAnim(R.layout.fragment_download) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         initViewPager()
+        binding.downloadViewpager.setCurrentItem(arguments?.getInt("z3_category", 0)?.coerceIn(0, 4) ?: 0, false)
 
         binding.classifyTab.observeIndexChange { _, toIndex, reselect, fromUser ->
             if (reselect) return@observeIndexChange

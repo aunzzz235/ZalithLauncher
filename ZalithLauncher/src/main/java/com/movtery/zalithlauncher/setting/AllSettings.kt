@@ -164,7 +164,7 @@ class AllSettings {
         val launcherTheme = StringSettingUnit("launcherTheme", "system")
 
         @JvmStatic
-        val animation = BooleanSettingUnit("animation", true)
+        val animation = BooleanSettingUnit("animation", false)
 
         @JvmStatic
         val animationSpeed = IntSettingUnit("animationSpeed", 600)

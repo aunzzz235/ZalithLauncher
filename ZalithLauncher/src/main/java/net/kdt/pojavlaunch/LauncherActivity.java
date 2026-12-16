@@ -426,7 +426,36 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    public void openZ3Page(Class<? extends Fragment> page, String tag, Bundle args) {
+        Fragment current = getCurrentFragment();
+        if (current == null || getSupportFragmentManager().isStateSaved()) return;
+        if (page.isInstance(current) && args == null) return;
+        ZHTools.swapFragmentWithAnim(current, page, tag, args);
+    }
+
+    private void installZ3Navigation() {
+        int[] ids = {R.id.z3_nav_home, R.id.z3_nav_versions, R.id.z3_nav_downloads, R.id.z3_nav_accounts, R.id.z3_nav_settings};
+        int[] icons = {R.drawable.ic_minecraft, R.drawable.ic_folder, R.drawable.ic_download, R.drawable.ic_about, R.drawable.ic_menu_settings};
+        int px = (int) (20 * getResources().getDisplayMetrics().density + 0.5f);
+        for (int i=0;i<ids.length;i++) {
+            android.widget.TextView tab = findViewById(ids[i]);
+            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(this, icons[i]);
+            if (icon != null) {
+                icon = icon.mutate();
+                icon.setBounds(0, 0, px, px);
+                icon.setTint(0xFF8BBEFF);
+                tab.setCompoundDrawables(null, icon, null, null);
+            }
+        }
+        findViewById(R.id.z3_nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
+        findViewById(R.id.z3_nav_versions).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.class, com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.TAG, null));
+        findViewById(R.id.z3_nav_downloads).setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
+        findViewById(R.id.z3_nav_accounts).setOnClickListener(v -> openZ3Page(AccountFragment.class, AccountFragment.TAG, null));
+        findViewById(R.id.z3_nav_settings).setOnClickListener(v -> openZ3Page(SettingsFragment.class, SettingsFragment.TAG, null));
+    }
+
     private void processViews() {
+        installZ3Navigation();
         refreshBackground();
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         mSettingsButtonWrapper = new SettingsButtonWrapper(binding.settingButton);
@@ -455,7 +484,7 @@ public class LauncherActivity extends BaseActivity {
                 ErrorActivity.showEasterEgg(this);
                 return;
             }
-            binding.appTitleText.setText(shiftedString);
+            binding.appTitleText.setText(InfoDistributor.APP_NAME);
         });
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
