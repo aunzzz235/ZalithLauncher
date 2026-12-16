@@ -29,7 +29,7 @@ object Z3SmartTools {
         val available=(info.availMem/1048576L).toInt()
         val recommended=if(available>1024) minOf(base,available-512) else base
         val current=AllSettings.ramAllocation.value.getValue()
-        val version=VersionsManager.currentVersion
+        val version=VersionsManager.getCurrentVersion()
         val requiredJava=runCatching { if(version!=null) Tools.getVersionInfo(version).javaVersion?.majorVersion else null }.getOrNull()
         val message="Device RAM: ${total} MB\nAvailable now: ${available} MB\nCurrent heap: ${current} MB\nSuggested heap: ${recommended} MB\nJava requirement: ${requiredJava ?: "Read from selected version at launch"}\n\nThe automatic runtime selector uses game metadata. Existing per-version overrides may take priority. A larger heap does not necessarily improve FPS."
         AlertDialog.Builder(context).setTitle("Smart RAM & Java").setMessage(message)
@@ -38,7 +38,7 @@ object Z3SmartTools {
     }
     private fun renderer(context: Context) {
         val list=Renderers.getCompatibleRenderers(context).first
-        val current=VersionsManager.currentVersion?.getRenderer() ?: AllSettings.renderer.getValue()
+        val current=VersionsManager.getCurrentVersion()?.getRenderer() ?: AllSettings.renderer.getValue()
         val names=list.rendererNames
         val ids=list.rendererIdentifier
         val currentIndex=ids.indexOf(current)
@@ -49,7 +49,7 @@ object Z3SmartTools {
         builder.show()
     }
     private fun crash(context: Context){
-        val game=VersionsManager.currentVersion?.getGameDir()
+        val game=VersionsManager.getCurrentVersion()?.getGameDir()
         val logs=mutableListOf<File>()
         if(game!=null){logs.add(File(game,"logs/latest.log"));logs.add(File(game,"latest_game.log"))}
         logs.add(File(PathManager.DIR_GAME_HOME,"latest_game.log"))

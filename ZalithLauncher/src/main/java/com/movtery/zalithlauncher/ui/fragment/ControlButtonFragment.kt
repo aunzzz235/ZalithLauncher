@@ -51,6 +51,25 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
     private lateinit var mSearchViewWrapper: SearchViewWrapper
     private var openDocumentLauncher: ActivityResultLauncher<Any>? = null
     private var mSelectControl = false
+    private var exportSource: File? = null
+    private val exportControlLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        val source = exportSource
+        exportSource = null
+        if (uri != null && source != null && isAdded) {
+            val context = requireContext()
+            runCatching {
+                val root = File(PathManager.DIR_CTRLMAP_PATH).canonicalFile
+                val canonical = source.canonicalFile
+                if (!canonical.path.startsWith(root.path + File.separator) || !canonical.isFile || canonical.length() > 2L * 1024 * 1024)
+                    throw java.io.IOException("Invalid control source")
+                val output = context.contentResolver.openOutputStream(uri, "w") ?: throw java.io.IOException("Cannot open destination")
+                output.use { out -> canonical.inputStream().use { it.copyTo(out) } }
+                Toast.makeText(context, "Control exported", Toast.LENGTH_SHORT).show()
+            }.onFailure { Tools.showErrorRemote(it) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,6 +130,18 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         initViews()
         parseBundle()
+        binding.z3ExportControl.setOnClickListener {
+            val root = File(PathManager.DIR_CTRLMAP_PATH).canonicalFile
+            val files = root.listFiles()?.filter { it.isFile && it.extension.equals("json", true) && it.canonicalFile.parentFile == root }?.sortedBy { it.name } ?: emptyList()
+            if (files.isEmpty()) {
+                Toast.makeText(requireContext(), "No control layouts found", Toast.LENGTH_SHORT).show()
+            } else androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Export control layout")
+                .setItems(files.map { it.name }.toTypedArray()) { _, index ->
+                    exportSource = files[index]
+                    exportControlLauncher.launch(files[index].name)
+                }.show()
+        }
 
         controlsListViewCreator.apply {
             setSelectedListener(object : ControlSelectedListener() {
