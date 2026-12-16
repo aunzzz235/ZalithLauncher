@@ -1,4 +1,4 @@
-name: ZzZ Launcher ARM64
+name: Z3 Launcher ARM64
 
 on:
   push:
@@ -39,15 +39,15 @@ jobs:
       - name: Verify signature, package ID, native libraries and assets
         run: |
           mkdir -p dist
-          cp ZalithLauncher/build/outputs/apk/debug/*.apk dist/ZzZ-Launcher-arm64-debug.apk
-          python3 tools/verify_apk.py dist/ZzZ-Launcher-arm64-debug.apk
+          cp ZalithLauncher/build/outputs/apk/debug/*.apk dist/Z3-Launcher-arm64-debug.apk
+          python3 tools/verify_apk.py dist/Z3-Launcher-arm64-debug.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - name: Check official client metadata and LWJGL member signatures
         if: github.event_name == 'workflow_dispatch' && inputs.check_clients
-        run: python3 tools/test-clients.py dist/ZzZ-Launcher-arm64-debug.apk
+        run: python3 tools/test-clients.py dist/Z3-Launcher-arm64-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ZzZ-Launcher-ARM64-${{ github.run_number }}
+          name: Z3-Launcher-ARM64-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           compression-level: 0
