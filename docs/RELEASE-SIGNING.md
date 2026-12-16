@@ -1,0 +1,9 @@
+# Z3 release signing and safety
+
+The regular push workflow produces debug APKs for testing. The owner-only manual signed release workflow requires a dedicated Android signing keystore. Keep the keystore and its backup outside the public repository. Add these GitHub Actions repository secrets: Z3_KEYSTORE_BASE64, Z3_KEYSTORE_PASSWORD, Z3_KEY_ALIAS, Z3_KEY_PASSWORD. Never post these values in issues, commits, or chat.
+
+Use the same signing identity for all subsequent releases. Android will refuse an update signed by a different key. Back up worlds, settings and other user files before migrating from a debug build. Device-bound encrypted credentials may require signing in again after uninstalling. Existing plaintext account files are encrypted only upon a successful new save; old backups are not encrypted retroactively.
+
+The release workflow verifies the resulting APK and emits a SHA-256 file. Signing and passing the integrity tests do not establish that all code or dependencies are free of malware. Review third-party native binaries and permissions, run device tests, and submit a genuine false-positive review to Google if Play Protect continues to flag the app. Do not disable Play Protect or attempt to evade its checks.
+
+Ely.by and LittleSkin shortcuts use the existing Yggdrasil endpoint-discovery flow; they do not implement browser OAuth. Authentication calls require HTTPS and do not follow redirects. Real provider account tests are required.

@@ -394,6 +394,18 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
         }.execute()
     }
 
+    private fun showZ3ProviderPicker() {
+        AlertDialog.Builder(requireActivity())
+            .setTitle("Add authentication provider")
+            .setItems(arrayOf("Ely.by", "LittleSkin", "Custom Yggdrasil server")) { _, index ->
+                when (index) {
+                    0 -> addOtherServer("https://ely.by", 0)
+                    1 -> addOtherServer("https://littleskin.cn/api/yggdrasil/", 0)
+                    else -> showServerTypeSelectDialog(R.string.other_login_yggdrasil_api, 0)
+                }
+            }.show()
+    }
+
     private fun showServerTypeSelectDialog(stringId: Int, type: Int) {
         EditTextDialog.Builder(requireActivity())
             .setTitle(stringId)
@@ -412,11 +424,15 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
         }
     }
 
-    private fun addOtherServer(editText: EditText, type: Int) {
+    private fun addOtherServer(editText: EditText, type: Int) = addOtherServer(editText.text.toString(), type)
+
+    private fun addOtherServer(editString: String, type: Int) {
         Task.runTask {
-            val editString = editText.text.toString()
             val serverUrl =
-                if (type == 0) AccountUtils.tryGetFullServerUrl(editString) else editString
+                if (type == 0) AccountUtils.tryGetFullServerUrl(editString.trim()) else editString.trim()
+            if (type == 0 && !serverUrl.startsWith("https://", ignoreCase = true)) {
+                throw IllegalArgumentException("Authentication servers must use HTTPS.")
+            }
             OtherLoginApi.getServeInfo(
                 requireActivity(),
                 if (type == 0) serverUrl else "https://auth.mc-user.com:233/$serverUrl"
@@ -453,6 +469,10 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             mProgressDialog.dismiss()
         }.onThrowable { e ->
             Logging.e("Add Other Server", Tools.printToString(e))
+            activity?.runOnUiThread {
+                mProgressDialog.dismiss()
+                if (isAdded) Toast.makeText(requireContext(), "Could not add authentication server", Toast.LENGTH_LONG).show()
+            }
         }.execute()
     }
 
@@ -507,7 +527,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                     refreshActionPopupWindow(v, ViewAddOtherServerBinding.inflate(LayoutInflater.from(activity)).apply {
                         val onClickListener = View.OnClickListener { v1 ->
                             when(v1) {
-                                addOtherServer -> showServerTypeSelectDialog(R.string.other_login_yggdrasil_api, 0)
+                                addOtherServer -> showZ3ProviderPicker()
                                 addUniformPass -> showServerTypeSelectDialog(R.string.other_login_32_bit_server, 1)
                             }
                             mServerActionPopupWindow.dismiss()

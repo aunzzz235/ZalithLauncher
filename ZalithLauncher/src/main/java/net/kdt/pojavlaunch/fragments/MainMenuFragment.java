@@ -93,6 +93,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding = FragmentLauncherBinding.inflate(getLayoutInflater());
         accountViewWrapper = new AccountViewWrapper(this, binding.viewAccount);
         accountViewWrapper.refreshAccountInfo();
+        binding.viewAccount.userName.setTextColor(0xFFE6F0FF);
+        binding.viewAccount.accountType.setTextColor(0xFF9DB6D7);
         return binding.getRoot();
     }
 

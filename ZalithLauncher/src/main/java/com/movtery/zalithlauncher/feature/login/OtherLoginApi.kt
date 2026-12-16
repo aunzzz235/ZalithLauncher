@@ -72,8 +72,15 @@ object OtherLoginApi {
     }
 
     private fun callLogin(data: String, url: String, listener: Listener) {
+        val endpoint = baseUrl + url
+        if (!endpoint.startsWith("https://", ignoreCase = true)) {
+            listener.onFailed("Authentication requires HTTPS.")
+            return
+        }
         val body = data.toRequestBody("application/json".toMediaTypeOrNull())
-        val call = client.newCall(createRequestBuilder(baseUrl + url, body).build())
+        // Do not forward passwords or refresh tokens to a redirected host.
+        val secureClient = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+        val call = secureClient.newCall(createRequestBuilder(endpoint, body).build())
 
         call.execute().use { response ->
             val res = response.body?.string()

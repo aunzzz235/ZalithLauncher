@@ -54,11 +54,23 @@ public class MinecraftAccount {
     }
 
     public void save() throws IOException {
-        Tools.write(PathManager.DIR_ACCOUNT_NEW + "/" + uniqueUUID, Tools.GLOBAL_GSON.toJson(this));
+        File folder = new File(PathManager.DIR_ACCOUNT_NEW);
+        if (!folder.isDirectory() && !folder.mkdirs() && !folder.isDirectory()) throw new IOException("Cannot create account directory");
+        String json = AccountSecretStore.encode(this);
+        android.util.AtomicFile file = new android.util.AtomicFile(new File(folder, uniqueUUID));
+        java.io.FileOutputStream output = null;
+        try {
+            output = file.startWrite();
+            output.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            file.finishWrite(output);
+        } catch (IOException | RuntimeException e) {
+            if (output != null) file.failWrite(output);
+            throw e;
+        }
     }
     
     public static MinecraftAccount parse(String content) throws JsonSyntaxException {
-        return Tools.GLOBAL_GSON.fromJson(content, MinecraftAccount.class);
+        return AccountSecretStore.decode(content);
     }
 
     public static MinecraftAccount loadFromProfileID(String profileID) {
