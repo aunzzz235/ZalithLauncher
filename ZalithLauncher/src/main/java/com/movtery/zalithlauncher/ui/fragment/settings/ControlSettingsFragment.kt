@@ -41,6 +41,13 @@ class ControlSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fra
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        binding.z3ManageControls.setOnClickListener {
+            parentFragment?.let {
+                ZHTools.swapFragmentWithAnim(it,
+                    com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment::class.java,
+                    com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment.TAG, null)
+            }
+        }
         SwitchSettingsWrapper(
             context,
             AllSettings.disableGestures,

@@ -30,12 +30,12 @@
         android:appCategory="game"
         android:hasFragileUserData="true"
         android:requestLegacyExternalStorage="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/z3_launcher"
         android:isGame="true"
         android:label="${launcher_name}"
         android:process=":launcher"
         android:resizeableActivity="true"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/z3_launcher"
         android:theme="@style/AppTheme"
         tools:targetApi="r"
         tools:ignore="DiscouragedApi" >
@@ -47,7 +47,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
-            android:screenOrientation="sensorLandscape" >
+            android:screenOrientation="portrait" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -62,8 +62,8 @@
         <activity
             android:name="net.kdt.pojavlaunch.LauncherActivity"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
-            android:screenOrientation="sensorLandscape" />
+            android:configChanges="keyboardHidden|keyboard|navigation"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.movtery.zalithlauncher.ui.activity.ErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"

@@ -696,4 +696,10 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Support My Development</string>
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
+    <string name="z3_orientation">Launcher orientation</string>
+    <string name="z3_import_zip">Import modpack ZIP</string>
+    <string name="z3_import_requires_instance">Select an installed, isolated Minecraft version first. Wait for other tasks to finish.</string>
+    <string name="z3_import_confirm">Import files into %1$s? Install the correct Minecraft version and mod loader first. Existing files will not be overwritten.</string>
+    <string name="z3_import_complete">Imported %1$d files.</string>
+    <string name="z3_import_failed">Import failed: %1$s</string>
 </resources>

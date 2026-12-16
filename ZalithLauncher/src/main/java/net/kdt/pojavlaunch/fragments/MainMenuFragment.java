@@ -45,6 +45,42 @@ import org.greenrobot.eventbus.ThreadMode;
 public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
+    private final androidx.activity.result.ActivityResultLauncher<String[]> rawPackPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null || !isAdded()) return;
+                Version target = VersionsManager.INSTANCE.getCurrentVersion();
+                if (target == null || !target.isValid() || !target.isIsolation() || isTaskRunning()) {
+                    Toast.makeText(requireContext(), R.string.z3_import_requires_instance, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                android.app.Activity activity = requireActivity();
+                new androidx.appcompat.app.AlertDialog.Builder(activity)
+                        .setTitle(R.string.z3_import_zip)
+                        .setMessage(getString(R.string.z3_import_confirm, target.getVersionName()))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            if (isTaskRunning()) return;
+                            binding.rawPackButton.setEnabled(false);
+                            binding.playButton.setEnabled(false);
+                            new Thread(() -> {
+                                String message;
+                                try {
+                                    int count = com.movtery.zalithlauncher.feature.mod.modpack.install.RawPackImporter.importInto(
+                                            activity.getContentResolver(), uri, target.getGameDir());
+                                    message = activity.getString(R.string.z3_import_complete, count);
+                                } catch (Exception error) {
+                                    message = activity.getString(R.string.z3_import_failed, error.getMessage());
+                                }
+                                final String result = message;
+                                activity.runOnUiThread(() -> {
+                                    if (!isAdded() || getView() == null) return;
+                                    binding.rawPackButton.setEnabled(true);
+                                    binding.playButton.setEnabled(true);
+                                    Toast.makeText(activity, result, Toast.LENGTH_LONG).show();
+                                });
+                            }, "Z3 ZIP import").start();
+                        }).show();
+            });
     private AccountViewWrapper accountViewWrapper;
 
     public MainMenuFragment() {
@@ -64,7 +100,10 @@ public class MainMenuFragment extends FragmentWithAnim {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
         binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
-        binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
+        binding.customControlButton.setVisibility(View.GONE);
+        binding.rawPackButton.setOnClickListener(v -> {
+            if (!isTaskRunning()) rawPackPicker.launch(new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+        });
         binding.openMainDirButton.setOnClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putString(FilesFragment.BUNDLE_LIST_PATH, PathManager.DIR_GAME_HOME);

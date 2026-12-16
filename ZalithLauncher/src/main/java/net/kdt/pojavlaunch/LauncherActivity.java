@@ -347,9 +347,18 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    public void applyZ3Orientation() {
+        int choice = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("orientation", 0);
+        int requested = choice == 1 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : choice == 2 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if (getRequestedOrientation() != requested) setRequestedOrientation(requested);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applyZ3Orientation();
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

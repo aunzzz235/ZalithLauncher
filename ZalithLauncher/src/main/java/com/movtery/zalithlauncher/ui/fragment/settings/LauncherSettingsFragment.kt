@@ -41,6 +41,20 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        binding.z3Orientation.setOnClickListener {
+            val host = requireActivity()
+            val prefs = host.getSharedPreferences("z3_ui", android.content.Context.MODE_PRIVATE)
+            val selected = prefs.getInt("orientation", 0).coerceIn(0, 2)
+            androidx.appcompat.app.AlertDialog.Builder(host)
+                .setTitle(R.string.z3_orientation)
+                .setSingleChoiceItems(arrayOf("Portrait", "Landscape", "Auto"), selected) { dialog, which ->
+                    prefs.edit().putInt("orientation", which).apply()
+                    (host as? LauncherActivity)?.applyZ3Orientation()
+                    dialog.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
 
         SwitchSettingsWrapper(
             context,

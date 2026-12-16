@@ -354,8 +354,11 @@ public class MinecraftGLSurface extends View implements GrabListener {
 
     /** Called when the size need to be set at any point during the surface lifecycle **/
     public void refreshSize() {
-        int newWidth = Tools.getDisplayFriendlyRes(Tools.currentDisplayMetrics.widthPixels, AllStaticSettings.scaleFactor);
-        int newHeight = Tools.getDisplayFriendlyRes(Tools.currentDisplayMetrics.heightPixels, AllStaticSettings.scaleFactor);
+        // Prefer actual laid-out game surface dimensions over stale launcher metrics.
+        int actualWidth = mSurface != null && mSurface.getWidth() > 0 ? mSurface.getWidth() : Tools.currentDisplayMetrics.widthPixels;
+        int actualHeight = mSurface != null && mSurface.getHeight() > 0 ? mSurface.getHeight() : Tools.currentDisplayMetrics.heightPixels;
+        int newWidth = Tools.getDisplayFriendlyRes(actualWidth, AllStaticSettings.scaleFactor);
+        int newHeight = Tools.getDisplayFriendlyRes(actualHeight, AllStaticSettings.scaleFactor);
         if (newHeight < 1 || newWidth < 1) {
             Logging.e("MGLSurface", String.format(Locale.getDefault(), "Impossible resolution : %dx%d", newWidth, newHeight));
             return;
