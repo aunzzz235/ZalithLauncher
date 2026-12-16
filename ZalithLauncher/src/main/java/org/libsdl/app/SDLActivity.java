@@ -1283,6 +1283,17 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
      */
     public static void setOrientationBis(int w, int h, boolean resizable, String hint)
     {
+        // The embedded Minecraft game must remain in landscape, regardless of SDL window hints.
+        final Activity host = mSingleton;
+        if (host instanceof net.kdt.pojavlaunch.MainActivity) {
+            host.runOnUiThread(() -> {
+                if (!host.isFinishing() && !host.isDestroyed() &&
+                        host.getRequestedOrientation() != android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                    host.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                }
+            });
+            return;
+        }
         int orientation_landscape = -1;
         int orientation_portrait = -1;
 
