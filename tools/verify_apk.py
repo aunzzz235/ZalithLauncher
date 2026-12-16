@@ -32,11 +32,11 @@ def main(apk):
     subprocess.run([tools/'apksigner', 'verify', '--verbose', apk], check=True)
     badging = subprocess.check_output([tools/'aapt', 'dump', 'badging', apk], text=True).splitlines()
     check(badging[0].startswith("package: name='com.zzz.launcher' "), 'applicationId')
-    check("application-label:'ZzZ Launcher'" in badging, 'application label')
+    check("application-label:'Z3 Launcher'" in badging, 'application label')
     check("native-code: 'arm64-v8a'" in badging, 'ABI')
     layout = subprocess.check_output([tools/'aapt', 'dump', 'xmltree', apk, 'res/layout/activity_launcher.xml'])
-    check(b'fork_notice' in layout or b'Unofficial Modified Version' in subprocess.check_output(
-        [tools/'aapt', 'dump', '--values', 'resources', apk]), 'unofficial fork label')
+    check(b'fork_notice' in layout or b'Modified By AunZzZ' in subprocess.check_output(
+        [tools/'aapt', 'dump', '--values', 'resources', apk]), 'modifier credit label')
     print(badging[0])
     with ZipFile(apk) as archive:
         check(archive.testzip() is None, 'corrupt APK')
