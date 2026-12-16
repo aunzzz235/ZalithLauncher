@@ -56,14 +56,37 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
         super.onCreate(savedInstanceState)
         openDocumentLauncher = registerForActivityResult(OpenDocumentWithExtension("json", true)) { uris: List<Uri>? ->
             uris?.let { uriList ->
-                val dialog = ZHTools.showTaskRunningDialog(requireContext())
+                val context = requireContext()
+                val dialog = ZHTools.showTaskRunningDialog(context)
+                val converted = mutableListOf<net.kdt.pojavlaunch.customcontrols.Z3ControlImporter.Result>()
+                val failures = mutableListOf<String>()
                 Task.runTask {
                     uriList.forEach { uri ->
-                        FileTools.copyFileInBackground(requireContext(), uri, File(PathManager.DIR_CTRLMAP_PATH).absolutePath)
+                        runCatching {
+                            val result = net.kdt.pojavlaunch.customcontrols.Z3ControlImporter.read(context, uri)
+                            if (result == null) {
+                                FileTools.copyFileInBackground(context, uri, File(PathManager.DIR_CTRLMAP_PATH).absolutePath)
+                            } else converted.add(result)
+                        }.onFailure { failures.add(it.message ?: "Invalid control file") }
                     }
                 }.ended(TaskExecutors.getAndroidUI()) {
-                    Toast.makeText(requireContext(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    if (!isAdded || view == null) return@ended
                     controlsListViewCreator.refresh()
+                    if (converted.isNotEmpty() || failures.isNotEmpty()) {
+                        val summary = (converted.map { it.summary() } + failures.map { "Import failed: $it" }).joinToString("\n\n")
+                        val preview = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                            .setTitle("Control import preview")
+                            .setMessage(summary)
+                            .setNegativeButton(android.R.string.cancel, null)
+                        if (converted.isNotEmpty()) preview.setPositiveButton("Save converted layouts") { _, _ ->
+                            runCatching {
+                                converted.forEach { it.save(File(PathManager.DIR_CTRLMAP_PATH)) }
+                                controlsListViewCreator.refresh()
+                                Toast.makeText(requireContext(), "Imported. Open editor to review layout.", Toast.LENGTH_LONG).show()
+                            }.onFailure { Tools.showErrorRemote(it) }
+                        }
+                        preview.show()
+                    } else Toast.makeText(context, getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
                 }.finallyTask(TaskExecutors.getAndroidUI()) {

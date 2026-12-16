@@ -103,6 +103,9 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
         binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
         binding.customControlButton.setVisibility(View.GONE);
+        binding.z3SmartTools.setOnClickListener(v -> {
+            if (!isTaskRunning()) com.movtery.zalithlauncher.ui.fragment.Z3SmartTools.show(requireActivity());
+        });
         binding.z3Versions.setOnClickListener(v -> binding.version.performClick());
         binding.z3Downloads.setOnClickListener(v -> openDownloads(0));
         binding.z3Mods.setOnClickListener(v -> openDownloads(0));
