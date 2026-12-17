@@ -122,7 +122,7 @@ abstract class AbstractResourceDownloadFragment(
             statusText.setOnClickListener {
                 if (mCurrentPlatform == Platform.CURSEFORGE) showCurseForgeKeyDialog() else search()
             }
-            z3CurseforgeKey.setOnClickListener { showCurseForgeKeyDialog() }
+            z3CurseforgeKey?.setOnClickListener { showCurseForgeKeyDialog() }
             nameEdit.doAfterTextChanged { text ->
                 mFilters.name = text?.toString() ?: ""
             }
