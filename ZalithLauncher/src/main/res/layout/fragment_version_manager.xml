@@ -218,6 +218,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/crash_report_icon"
                 app:layout_constraintTop_toBottomOf="@+id/logs_path" />
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_controls" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Controls" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/crash_report_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/crash_report_path"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -344,9 +345,10 @@
                 android:text="@string/version_manager_delete"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/delete_version_icon"
-                app:layout_constraintTop_toBottomOf="@+id/z3_export_pack" />
+                app:layout_constraintTop_toBottomOf="@+id/z3_repair_version" />
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_import_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Import Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/version_copy"/>
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_export_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Export Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_import_pack"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_repair_version" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Repair Version" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_export_pack"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

@@ -502,6 +502,29 @@ public class LauncherActivity extends BaseActivity {
             }).show();
     }
 
+    public void repairZ3Version() {
+        Version version = VersionsManager.INSTANCE.getCurrentVersion();
+        if (version == null || ProgressKeeper.getTaskCount() != 0) {
+            Toast.makeText(this, "Select a version and finish active tasks first", Toast.LENGTH_LONG).show(); return;
+        }
+        String name = version.getVersionName();
+        JMinecraftVersionList.Version official = net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader.getListedVersion(name);
+        if (official == null && !new File(version.getVersionPath(), name + ".json").isFile()) {
+            Toast.makeText(this, "Version manifest missing; reinstall the loader to restore it.", Toast.LENGTH_LONG).show(); return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Repair game files")
+            .setMessage("Check and download missing Minecraft files using the existing downloader. Mods and worlds are not deleted. Enable library and manifest verification in Launcher settings to check hashes.")
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Repair", (dialog, which) -> {
+                new net.kdt.pojavlaunch.tasks.MinecraftDownloader().start(official, name,
+                    new net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader.DoneListener() {
+                        @Override public void onDownloadDone() { runOnUiThread(() -> Toast.makeText(LauncherActivity.this, "Game file check complete", Toast.LENGTH_LONG).show()); }
+                        @Override public void onDownloadFailed(Throwable error) { runOnUiThread(() -> Toast.makeText(LauncherActivity.this, "Repair: " + error.getMessage(), Toast.LENGTH_LONG).show()); }
+                    });
+            }).show();
+    }
+
     public void openZ3ThemeOptions() {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
         new androidx.appcompat.app.AlertDialog.Builder(this)
@@ -568,7 +591,7 @@ public class LauncherActivity extends BaseActivity {
         String title = home ? "Z3 Launcher" : page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
         if (home) {
             android.text.SpannableString brand = new android.text.SpannableString("Z3 Launcher");
-            brand.setSpan(new android.text.style.ForegroundColorSpan(0xFF67DFFF), 0, 2, 33);
+            brand.setSpan(new android.text.style.ForegroundColorSpan(z3Accent), 0, 2, 33);
             brand.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD_ITALIC), 0, 2, 33);
             brand.setSpan(new android.text.style.RelativeSizeSpan(1.3f), 0, 2, 33);
             binding.appTitleText.setText(brand);
@@ -581,10 +604,10 @@ public class LauncherActivity extends BaseActivity {
         findViewById(R.id.z3_toggle_sidebar).setVisibility(login ? View.GONE : View.VISIBLE);
         homeButton.setEnabled(!home); homeButton.setAlpha(1f);
         int selected = page instanceof MainMenuFragment ? R.id.z3_nav_home :
-                page instanceof AccountFragment ? R.id.z3_nav_accounts :
+                page instanceof AccountFragment ? 0 :
                 page instanceof DownloadFragment ? R.id.z3_nav_downloads :
                 page instanceof SettingsFragment ? R.id.z3_nav_settings :
-                page instanceof com.movtery.zalithlauncher.ui.fragment.VersionsListFragment ? R.id.z3_nav_versions :
+                page instanceof com.movtery.zalithlauncher.ui.fragment.VersionsListFragment ? 0 :
                 page instanceof com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment ? R.id.z3_nav_controls :
                 page instanceof com.movtery.zalithlauncher.ui.fragment.FilesFragment ? R.id.z3_nav_files :
                 page instanceof com.movtery.zalithlauncher.ui.fragment.AboutFragment ? R.id.z3_nav_about : 0;
@@ -776,6 +799,7 @@ public class LauncherActivity extends BaseActivity {
         }
         z3PanelColor = androidx.core.graphics.ColorUtils.blendARGB(0xFF101722, z3Accent, 0.17f);
         binding.appTitleText.setTextColor(0xFFFFFFFF);
+        updateZ3PageStyle(getCurrentFragment());
         for (int id : new int[]{R.id.download_button, R.id.setting_button, R.id.z3_header_home, R.id.z3_header_back}) {
             ((android.widget.ImageButton)findViewById(id)).setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
         }
@@ -839,7 +863,7 @@ public class LauncherActivity extends BaseActivity {
     private void styleZ3Panels(View view, int opacity) {
         if (view == null) return;
         android.graphics.drawable.Drawable bg = view.getBackground();
-        if (view instanceof android.view.ViewGroup && bg instanceof android.graphics.drawable.GradientDrawable) {
+        if (view.getId() != R.id.launcher_menu && view instanceof android.view.ViewGroup && bg instanceof android.graphics.drawable.GradientDrawable) {
             android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) bg.mutate();
             shape.setColor(z3PanelColor);
             shape.setAlpha(opacity);

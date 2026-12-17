@@ -7,3 +7,7 @@ Use the same signing identity for all subsequent releases. Android will refuse a
 The release workflow verifies the resulting APK and emits a SHA-256 file. Signing and passing the integrity tests do not establish that all code or dependencies are free of malware. Review third-party native binaries and permissions, run device tests, and submit a genuine false-positive review to Google if Play Protect continues to flag the app. Do not disable Play Protect or attempt to evade its checks.
 
 Ely.by and LittleSkin shortcuts use the existing Yggdrasil endpoint-discovery flow; they do not implement browser OAuth. Authentication calls require HTTPS and do not follow redirects. Real provider account tests are required.
+
+## Automatic update APKs
+
+The push workflow now emits `Z3-Launcher-arm64-update.apk` only when all owner signing secrets are configured. Use that artifact consistently. Debug APKs remain test-only and cannot be assumed to update each other. Both workflows use a time-based increasing version code. An already-installed APK signed with a different key cannot be updated in place; obtain the matching original key or back up data and migrate once. Never commit signing secrets.

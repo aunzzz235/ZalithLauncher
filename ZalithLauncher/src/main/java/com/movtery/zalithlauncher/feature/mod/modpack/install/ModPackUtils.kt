@@ -22,7 +22,7 @@ class ModPackUtils {
             val suffix = modpack.extension.lowercase().let { ".$it" }
             runCatching {
                 ZipFile(modpack).use { modpackZipFile ->
-                    if (suffix == ".zip") {
+                    if (suffix == ".zip" && modpackZipFile.getEntry("modrinth.index.json") == null) {
                         val mcbbsEntry = modpackZipFile.getEntry("mcbbs.packmeta")
                         val curseforgeEntry = modpackZipFile.getEntry("manifest.json")
                         if (mcbbsEntry == null && curseforgeEntry != null) {
@@ -38,7 +38,7 @@ class ModPackUtils {
                             )
                             if (verifyMCBBSPackMeta(mcbbsPackMeta)) return ModPackInfo(mcbbsPackMeta.name, ModPackEnum.MCBBS)
                         }
-                    } else if (suffix == ".mrpack") {
+                    } else if (suffix == ".mrpack" || suffix == ".zip") {
                         val entry = modpackZipFile.getEntry("modrinth.index.json")
                         if (entry != null) {
                             val modrinthIndex = Tools.GLOBAL_GSON.fromJson(

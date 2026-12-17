@@ -52,6 +52,8 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
             versionDelete.setOnClickListener(fragment)
             z3ImportPack.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.importZ3Pack() }
             z3ExportPack.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.exportZ3Pack() }
+            z3RepairVersion.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.repairZ3Version() }
+            z3Controls.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.openZ3Page(ControlButtonFragment::class.java, ControlButtonFragment.TAG, null) }
         }
     }
 

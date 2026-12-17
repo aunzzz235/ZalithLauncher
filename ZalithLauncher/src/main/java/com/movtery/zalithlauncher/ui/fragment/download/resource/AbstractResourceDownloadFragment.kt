@@ -241,7 +241,10 @@ abstract class AbstractResourceDownloadFragment(
     private fun onSearchError(error: Int) {
         binding.apply {
             statusText.text = when (error) {
-                ERROR_INTERNAL -> if (mCurrentPlatform == Platform.CURSEFORGE) getString(R.string.z3_curseforge_error) else getString(R.string.z3_search_error)
+                ERROR_INTERNAL -> if (mCurrentPlatform == Platform.CURSEFORGE) {
+                    val key = com.movtery.zalithlauncher.InfoDistributor.CURSEFORGE_API_KEY
+                    if (key.isNullOrBlank() || key == "DUMMY") "CurseForge API key is missing in this build. Use Modrinth or configure the repository key." else getString(R.string.z3_curseforge_error)
+                } else getString(R.string.z3_search_error)
                 ERROR_PLATFORM_NOT_SUPPORTED -> getString(R.string.download_search_platform_not_supported)
                 else -> getString(R.string.download_search_no_result)
             }
