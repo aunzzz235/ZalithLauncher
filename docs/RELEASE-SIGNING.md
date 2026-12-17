@@ -19,3 +19,7 @@ The download browser uses Modrinth only; CurseForge manifest imports are disable
 ## Production release builds on z3-v2
 
 Push builds on z3-v2 now require owner signing secrets and compile assembleRelease, not a re-signed debug APK. The artifact contains Z3-Launcher-arm64-release.apk, SHA256SUMS.txt and SIGNING-CERTIFICATE.txt (public certificate details). Both workflows use epoch seconds for versionCode, greater than the prior minute-based debug version codes. Keep the same owner key. If a previously installed debug build has a different certificate, back up data before migrating once. Pull requests still use debug test builds without secrets.
+
+## Update compatibility smoke test (build 37 onward)
+
+Install the verified owner-signed build 37 after backing up and migrating from the old debug signing identity, if necessary. Install the next owner-signed release over build 37 without uninstalling. Compare the SHA-256 signer certificate fingerprints in SIGNING-CERTIFICATE.txt and verify that the versionCode increases; the application ID must remain com.zzz.launcher. Confirm that the launcher starts and that worlds, mods, and selected controls remain present. A successful CI build alone is not proof of an on-device update.
