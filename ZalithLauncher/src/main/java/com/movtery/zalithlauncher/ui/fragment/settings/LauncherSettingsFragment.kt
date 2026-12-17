@@ -59,7 +59,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             val label = android.widget.TextView(host).apply { text = "Brightness (20–100%)" }
             val brightness = android.widget.SeekBar(host).apply {
                 max = 80
-                progress = prefs.getInt("wallpaper_brightness", 85).coerceIn(20, 100) - 20
+                progress = prefs.getInt("wallpaper_brightness", 100).coerceIn(20, 100) - 20
             }
             panel.addView(label); panel.addView(brightness)
             androidx.appcompat.app.AlertDialog.Builder(host).setTitle(R.string.z3_wallpaper_options).setView(panel)
