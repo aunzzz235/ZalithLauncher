@@ -11,9 +11,17 @@ import org.jackhuang.hmcl.util.StringUtils
 
 class PlatformUtils {
     companion object {
+        fun curseForgeKey(): String = runCatching {
+            com.movtery.zalithlauncher.context.ContextExecutor.getApplication()
+                .getSharedPreferences("z3_curseforge", android.content.Context.MODE_PRIVATE)
+                .getString("api_key", null)?.trim()?.takeIf { it.isNotEmpty() }
+        }.getOrNull() ?: InfoDistributor.CURSEFORGE_API_KEY.trim()
+
+        fun hasCurseForgeKey(): Boolean = curseForgeKey().let { it.isNotBlank() && !it.equals("DUMMY", true) }
+
         fun createCurseForgeApi() = ApiHandler(
             "https://api.curseforge.com/v1",
-            InfoDistributor.CURSEFORGE_API_KEY
+            curseForgeKey()
         )
 
         /**

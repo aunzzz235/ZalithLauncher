@@ -119,7 +119,10 @@ abstract class AbstractResourceDownloadFragment(
                 closeSpinner()
                 operateLayout.visibility = if (operateLayout.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             }
-            statusText.setOnClickListener { search() }
+            statusText.setOnClickListener {
+                if (mCurrentPlatform == Platform.CURSEFORGE) showCurseForgeKeyDialog() else search()
+            }
+            z3CurseforgeKey.setOnClickListener { showCurseForgeKeyDialog() }
             nameEdit.doAfterTextChanged { text ->
                 mFilters.name = text?.toString() ?: ""
             }
@@ -238,12 +241,32 @@ abstract class AbstractResourceDownloadFragment(
         }
     }
 
+    private fun showCurseForgeKeyDialog() {
+        val context = requireContext()
+        val prefs = context.getSharedPreferences("z3_curseforge", android.content.Context.MODE_PRIVATE)
+        val input = android.widget.EditText(context).apply {
+            hint = "Your CurseForge API key"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+            setText(prefs.getString("api_key", ""))
+        }
+        androidx.appcompat.app.AlertDialog.Builder(context)
+            .setTitle("CurseForge API key")
+            .setMessage("Use your authorized CurseForge API key. It is saved locally; leave blank to use the build key.")
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Save & retry") { _, _ ->
+                val key = input.text.toString().trim()
+                prefs.edit().apply { if (key.isEmpty()) remove("api_key") else putString("api_key", key) }.apply()
+                if (isAdded && view != null) search()
+            }.show()
+    }
+
     private fun onSearchError(error: Int) {
         binding.apply {
             statusText.text = when (error) {
                 ERROR_INTERNAL -> if (mCurrentPlatform == Platform.CURSEFORGE) {
-                    val key = com.movtery.zalithlauncher.InfoDistributor.CURSEFORGE_API_KEY
-                    if (key.isNullOrBlank() || key == "DUMMY") "CurseForge API key is missing in this build. Use Modrinth or configure the repository key." else getString(R.string.z3_curseforge_error)
+                    if (!com.movtery.zalithlauncher.feature.download.utils.PlatformUtils.hasCurseForgeKey()) "CurseForge requires an API key. Tap here to configure it, or switch to Modrinth." else "CurseForge request failed. Tap here to change the API key or retry."
                 } else getString(R.string.z3_search_error)
                 ERROR_PLATFORM_NOT_SUPPORTED -> getString(R.string.download_search_platform_not_supported)
                 else -> getString(R.string.download_search_no_result)
@@ -298,6 +321,12 @@ abstract class AbstractResourceDownloadFragment(
      * 清除上一次的搜索状态，然后执行搜索
      */
     private fun search() {
+        if (mCurrentPlatform == Platform.CURSEFORGE && !com.movtery.zalithlauncher.feature.download.utils.PlatformUtils.hasCurseForgeKey()) {
+            mTaskInProgress?.cancel(true)
+            mTaskInProgress = null
+            onSearchError(ERROR_INTERNAL)
+            return
+        }
         setStatusText(false)
         setRecyclerView(false)
         setLoadingLayout(true)

@@ -4,7 +4,9 @@ import com.movtery.zalithlauncher.feature.download.platform.AbstractPlatformHelp
 import com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeHelper
 import com.movtery.zalithlauncher.feature.download.platform.modrinth.ModrinthHelper
 
-enum class Platform(val pName: String, val helper: AbstractPlatformHelper) {
-    MODRINTH("Modrinth", ModrinthHelper()),
-    CURSEFORGE("CurseForge", CurseForgeHelper())
+enum class Platform(val pName: String, private val factory: () -> AbstractPlatformHelper) {
+    MODRINTH("Modrinth", { ModrinthHelper() }),
+    CURSEFORGE("CurseForge", { CurseForgeHelper() });
+
+    val helper: AbstractPlatformHelper get() = factory()
 }
