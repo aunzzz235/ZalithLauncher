@@ -170,7 +170,7 @@ class AllSettings {
         val animationSpeed = IntSettingUnit("animationSpeed", 600)
 
         @JvmStatic
-        val pageOpacity = IntSettingUnit("pageOpacity", 45)
+        val pageOpacity = IntSettingUnit("pageOpacity", 35)
 
         @JvmStatic
         val enableLogOutput = BooleanSettingUnit("enableLogOutput", false)

@@ -376,9 +376,13 @@ public class LauncherActivity extends BaseActivity {
             z3.edit().putInt("orientation", 1).putBoolean("landscape_v5_initialized", true).apply();
         }
         if (!z3.getBoolean("z3_clean_v29_initialized", false)) {
-            if (AllSettings.getPageOpacity().getValue() == 100) AllSettings.getPageOpacity().put(45).save();
+            if (AllSettings.getPageOpacity().getValue() == 100 || AllSettings.getPageOpacity().getValue() == 45) AllSettings.getPageOpacity().put(35).save();
             z3.edit().putInt("wallpaper_fit", 0).putInt("wallpaper_brightness", 100)
                 .putInt("color_mode", 1).putBoolean("z3_clean_v29_initialized", true).apply();
+        }
+        if (!z3.getBoolean("z3_glass_v30_initialized", false)) {
+            if (AllSettings.getPageOpacity().getValue() == 100 || AllSettings.getPageOpacity().getValue() == 45) AllSettings.getPageOpacity().put(35).save();
+            z3.edit().putBoolean("z3_glass_v30_initialized", true).apply();
         }
         applyZ3Orientation();
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
@@ -786,7 +790,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void refreshBackground() {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
-        int fit = prefs.getInt("wallpaper_fit", 0);
+        int fit = BackgroundManager.hasBackgroundImage(BackgroundType.MAIN_MENU) ? prefs.getInt("wallpaper_fit", 0) : 0;
         binding.backgroundView.setScaleType(fit == 1 ? android.widget.ImageView.ScaleType.FIT_CENTER : fit == 2 ? android.widget.ImageView.ScaleType.FIT_XY : android.widget.ImageView.ScaleType.CENTER_CROP);
         binding.backgroundView.setAlpha(Math.max(0.2f, Math.min(1f, prefs.getInt("wallpaper_brightness", 100) / 100f)));
         BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, loaded -> refreshTopBarColor(loaded));
@@ -871,10 +875,10 @@ public class LauncherActivity extends BaseActivity {
         if (view.getId() == R.id.play_button) {
             android.graphics.drawable.GradientDrawable play = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF168EEA, 0.35f),
-                    androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF174DCE, 0.60f)});
+                new int[]{androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF168EEA, 0.65f),
+                    androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF174DCE, 0.85f)});
             play.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-            play.setAlpha(opacity);
+            play.setAlpha(Math.max(180, opacity));
             view.setBackgroundTintList(null);
             view.setBackground(play);
         } else if (view.getId() != R.id.launcher_menu && bg != null) {
