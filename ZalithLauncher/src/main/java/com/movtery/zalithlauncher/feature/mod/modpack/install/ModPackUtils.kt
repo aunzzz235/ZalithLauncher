@@ -19,7 +19,7 @@ class ModPackUtils {
         @JvmStatic
         fun determineModpack(modpack: File): ModPackInfo {
             val zipName = modpack.name
-            val suffix = zipName.substring(zipName.lastIndexOf('.'))
+            val suffix = modpack.extension.lowercase().let { ".$it" }
             runCatching {
                 ZipFile(modpack).use { modpackZipFile ->
                     if (suffix == ".zip") {

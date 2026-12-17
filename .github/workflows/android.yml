@@ -37,7 +37,7 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :ZalithLauncher:assembleDebug
+          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Plauncher_version_code=$(( $(date +%s) / 60 )) :ZalithLauncher:assembleDebug
       - name: Verify signature, package ID, native libraries and assets
         run: |
           mkdir -p dist
@@ -47,6 +47,31 @@ jobs:
       - name: Check official client metadata and LWJGL member signatures
         if: github.event_name == 'workflow_dispatch' && inputs.check_clients
         run: python3 tools/test-clients.py dist/Z3-Launcher-arm64-debug.apk
+      - name: Sign update APK when owner key is configured
+        if: github.event_name != 'pull_request'
+        env:
+          Z3_KEYSTORE_BASE64: ${{ secrets.Z3_KEYSTORE_BASE64 }}
+          Z3_KEYSTORE_PASSWORD: ${{ secrets.Z3_KEYSTORE_PASSWORD }}
+          Z3_KEY_ALIAS: ${{ secrets.Z3_KEY_ALIAS }}
+          Z3_KEY_PASSWORD: ${{ secrets.Z3_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$Z3_KEYSTORE_BASE64" ]; then echo "::warning::No owner signing key; debug APK is test-only"; exit 0; fi
+          : "${Z3_KEYSTORE_PASSWORD:?Missing keystore password}"
+          : "${Z3_KEY_ALIAS:?Missing key alias}"
+          : "${Z3_KEY_PASSWORD:?Missing key password}"
+          umask 077
+          keyfile="$(mktemp)"
+          aligned="$(mktemp --suffix=.apk)"
+          trap 'rm -f "$keyfile" "$aligned"' EXIT
+          printf '%s' "$Z3_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          mkdir -p dist
+          mapfile -t apks < <(find ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -name '*.apk')
+          test "${#apks[@]}" = 1
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f 4 "${apks[0]}" "$aligned"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$keyfile" --ks-key-alias "$Z3_KEY_ALIAS" --ks-pass env:Z3_KEYSTORE_PASSWORD --key-pass env:Z3_KEY_PASSWORD --out dist/Z3-Launcher-arm64-update.apk "$aligned"
+          python3 tools/verify_apk.py dist/Z3-Launcher-arm64-update.apk
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: Z3-Launcher-ARM64-${{ github.run_number }}

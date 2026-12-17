@@ -64,6 +64,8 @@ public class ApiHandler {
         try {
             conn = UrlManager.createHttpConnection(new URL(url));
             addHeaders(conn, headers);
+            int status = conn.getResponseCode();
+            if (status == 401 || status == 403 || status == 429) throw new IOException("API HTTP " + status);
             InputStream inputStream = new BufferedInputStream(conn.getInputStream());
             String data = Tools.read(inputStream);
 

@@ -263,6 +263,7 @@ public class LauncherActivity extends BaseActivity {
         ModPackInfo info = ModPackUtils.determineModpack(dirGameModpackFile);
         if (info.getType() == ModPackUtils.ModPackEnum.UNKNOWN) {
             InstallLocalModPack.showUnSupportDialog(this);
+            return;
         }
 
         String modPackName = info.getName() != null ? info.getName() : FileTools.getFileNameWithoutExtension(dirGameModpackFile);
@@ -487,14 +488,14 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void updateZ3PageStyle(Fragment page) {
-        if (binding == null || page == null) return;
+        if (binding == null) return;
         boolean login = page instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
         findViewById(R.id.top_layout).setVisibility(login ? View.GONE : View.VISIBLE);
         findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", false) ? View.VISIBLE : View.GONE);
         applyZ3Orientation();
-        boolean home = page instanceof MainMenuFragment;
-        binding.topLayout.setBackgroundColor(home ? android.graphics.Color.TRANSPARENT : ContextCompat.getColor(this, R.color.background_menu_top));
-        String title = page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
+        boolean home = page == null || page instanceof MainMenuFragment;
+        binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        String title = home ? "Z3 Launcher" : page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
         if (home) {
             android.text.SpannableString brand = new android.text.SpannableString("Z3 Launcher");
             brand.setSpan(new android.text.style.ForegroundColorSpan(0xFF67DFFF), 0, 2, 33);
@@ -508,7 +509,7 @@ public class LauncherActivity extends BaseActivity {
         View homeButton = findViewById(R.id.z3_header_home);
         back.setVisibility(home ? View.GONE : View.VISIBLE);
         findViewById(R.id.z3_toggle_sidebar).setVisibility(login ? View.GONE : View.VISIBLE);
-        homeButton.setEnabled(!home); homeButton.setAlpha(home ? 0.35f : 1f);
+        homeButton.setEnabled(!home); homeButton.setAlpha(1f);
         int selected = page instanceof MainMenuFragment ? R.id.z3_nav_home :
                 page instanceof AccountFragment ? R.id.z3_nav_accounts :
                 page instanceof DownloadFragment ? R.id.z3_nav_downloads :
@@ -520,7 +521,7 @@ public class LauncherActivity extends BaseActivity {
         for (int id : new int[]{R.id.z3_nav_home,R.id.z3_nav_versions,R.id.z3_nav_downloads,R.id.z3_nav_accounts,R.id.z3_nav_controls,R.id.z3_nav_smart,R.id.z3_nav_files,R.id.z3_nav_settings,R.id.z3_nav_about}) {
             View v = findViewById(id); if (v != null) v.setSelected(id == selected);
         }
-        binding.containerFragment.setBackgroundColor(page instanceof MainMenuFragment ? android.graphics.Color.TRANSPARENT : ContextCompat.getColor(this, R.color.background_app));
+        binding.containerFragment.setBackgroundColor(android.graphics.Color.TRANSPARENT);
     }
     public void refreshZ3Wallpaper() { if (binding != null) refreshBackground(); }
 
@@ -575,6 +576,8 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        restoreZ3Fullscreen();
+        updateZ3PageStyle(getCurrentFragment());
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         VersionsManager.INSTANCE.refresh("LauncherActivity:onResume", false);
     }
@@ -594,6 +597,19 @@ public class LauncherActivity extends BaseActivity {
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);
         ContextExecutor.clearActivity();
+    }
+
+    private void restoreZ3Fullscreen() {
+        if (binding != null && getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment) return;
+        androidx.core.view.WindowInsetsControllerCompat controller = androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) restoreZ3Fullscreen();
     }
 
     @Override
@@ -771,12 +787,14 @@ public class LauncherActivity extends BaseActivity {
         BigDecimal opacity = BigDecimal.valueOf(pageOpacity).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
         float v = opacity.floatValue();
 
-        binding.containerFragment.setAlpha(v);
+        binding.containerFragment.setAlpha(1f);
+        binding.containerFragment.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
         BigDecimal adjustedOpacity = BackgroundManager.hasBackgroundImage(BackgroundType.MAIN_MENU)
                 ? opacity.subtract(BigDecimal.valueOf(0.1)).max(BigDecimal.ZERO)
                 : BigDecimal.ONE;
 
-        binding.topLayout.setAlpha(adjustedOpacity.floatValue());
+        binding.topLayout.setAlpha(1f);
+        binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
     }
 }

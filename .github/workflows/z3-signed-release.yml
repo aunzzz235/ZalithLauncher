@@ -25,7 +25,7 @@ jobs:
           CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :ZalithLauncher:assembleRelease
+          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Plauncher_version_code=$(( $(date +%s) / 60 )) :ZalithLauncher:assembleRelease
       - name: Sign with owner-provided release key
         env:
           Z3_KEYSTORE_BASE64: ${{ secrets.Z3_KEYSTORE_BASE64 }}

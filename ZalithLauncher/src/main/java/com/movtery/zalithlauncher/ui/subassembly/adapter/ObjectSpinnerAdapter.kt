@@ -86,19 +86,17 @@ class ObjectSpinnerAdapter<T>(
             binding.itemDefaultText.apply {
                 text = itemNameProvider(item)
                 typeface = spinnerView.typeface
-                gravity = spinnerView.gravity
+                gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, spinnerView.textSize)
                 setTextColor(spinnerView.currentTextColor)
             }
             binding.root.setPadding(
                 spinnerView.paddingLeft,
-                spinnerView.paddingTop,
+                (8 * binding.root.resources.displayMetrics.density).toInt(),
                 spinnerView.paddingRight,
-                spinnerView.paddingBottom
+                (8 * binding.root.resources.displayMetrics.density).toInt()
             )
-            if (spinnerView.spinnerItemHeight != NO_INT_VALUE) {
-                binding.root.height = spinnerView.spinnerItemHeight
-            }
+            binding.root.layoutParams = binding.root.layoutParams.apply { height = (44 * binding.root.resources.displayMetrics.density).toInt() }
             if (spinnerView.spinnerSelectedItemBackground != null && isSelectedItem) {
                 binding.root.background = spinnerView.spinnerSelectedItemBackground
             } else {
