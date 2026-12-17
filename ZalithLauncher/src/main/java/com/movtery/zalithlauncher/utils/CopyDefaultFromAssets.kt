@@ -14,6 +14,13 @@ class CopyDefaultFromAssets {
             //默认控制布局
             if (checkDirectoryEmpty(PathManager.DIR_CTRLMAP_PATH)) {
                 Tools.copyAssetFile(context, "default.json", PathManager.DIR_CTRLMAP_PATH, false)
+            } else if (context != null) {
+                // Add the new preset once, without overwriting existing layouts or the selected default.
+                val prefs = context.getSharedPreferences("z3_ui", Context.MODE_PRIVATE)
+                if (!prefs.getBoolean("z3_control_preset_v1", false)) {
+                    Tools.copyAssetFile(context, "Z3 Control.json", PathManager.DIR_CTRLMAP_PATH, false)
+                    prefs.edit().putBoolean("z3_control_preset_v1", true).apply()
+                }
             }
         }
 
