@@ -5,6 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 import os
+import json
 import struct
 import subprocess
 import sys
@@ -43,8 +44,21 @@ def main(apk):
         names = set(archive.namelist())
         check('assets/LICENSE-GPL-3.0.txt' in names and 'assets/NOTICE-ZzZ.txt' in names, 'notices')
         check(archive.read('assets/LICENSE-GPL-3.0.txt') == Path('LICENSE').read_bytes(), 'GPL text')
-        check(sha256(archive.read('assets/default.json')).hexdigest() ==
-              '813552f2e7ae13725f47ac1ec1b65ae369d8dc2939fb2757a89f0c4ddd9d707d', 'ZL1 default controls')
+        # Compare packaged controls to the checked-in Z3 preset, not the retired ZL1 hash.
+        asset_dir = Path('ZalithLauncher/src/main/assets')
+        for preset in ('default.json', 'Z3 Control.json'):
+            data = archive.read('assets/' + preset)
+            check(sha256(data).digest() == sha256((asset_dir / preset).read_bytes()).digest(),
+                  f'{preset} differs from source')
+            controls = json.loads(data)
+            check(controls['version'] == 8 and controls['scaledAt'] > 0, 'Z3 layout format')
+            buttons = controls['mControlDataList']
+            check(len(buttons) == 34 and all(
+                len(button['keycodes']) == 4 and button['width'] > 0 and button['height'] > 0
+                and button['dynamicX'] and button['dynamicY'] for button in buttons
+            ), 'Z3 control buttons')
+        check(archive.read('assets/default.json') == archive.read('assets/Z3 Control.json'),
+              'default differs from Z3 preset')
         check(not any('x86' in n or 'armeabi' in n or 'bin-arm.tar' in n for n in names), 'mixed ABIs')
         for lib in ('SDL2', 'SDL3', 'pojavexec', 'exithook', 'mobileglues', 'SimpleFPEWrapper',
                     'spirv-cross-c-shared', 'driver_helper', 'openal', 'jsound', 'bytehook'):
@@ -86,7 +100,7 @@ def main(apk):
             check_elf(tar.extractfile('./lib/server/libjvm.so').read(), 'Java 25')
         shared = sorted(n for n in names if n.endswith('.so'))
         old_pages = [n for n in shared if not check_elf(archive.read(n), n)]
-        print(f'PASS original controls, Java 25, SDL, Vulkan and {len(shared)} AArch64 ELF libraries')
+        print(f'PASS Z3 controls, Java 25, SDL, Vulkan and {len(shared)} AArch64 ELF libraries')
         if old_pages:
             print(f'NOTE {len(old_pages)} shared objects have PT_LOAD alignment below 16 KiB')
     print('APK SHA-256', sha256(Path(apk).read_bytes()).hexdigest())
