@@ -493,6 +493,7 @@ public class LauncherActivity extends BaseActivity {
         findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", false) ? View.VISIBLE : View.GONE);
         applyZ3Orientation();
         boolean home = page instanceof MainMenuFragment;
+        binding.topLayout.setBackgroundColor(home ? android.graphics.Color.TRANSPARENT : ContextCompat.getColor(this, R.color.background_menu_top));
         String title = page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
         if (home) {
             android.text.SpannableString brand = new android.text.SpannableString("Z3 Launcher");
@@ -704,7 +705,7 @@ public class LauncherActivity extends BaseActivity {
                 return;
             }
         }
-        binding.topLayout.setBackgroundColor(backgroundMenuTop);
+        binding.topLayout.setBackgroundColor(getCurrentFragment() instanceof MainMenuFragment ? android.graphics.Color.TRANSPARENT : backgroundMenuTop);
         binding.appTitleText.setTextColor(ContextCompat.getColor(this, R.color.menu_bar_text));
         binding.forkNotice.setTextColor(binding.appTitleText.getCurrentTextColor());
         ColorStateList colorStateList = ColorStateList.valueOf(0xFFFFFFFF);

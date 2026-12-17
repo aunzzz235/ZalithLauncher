@@ -1,7 +1,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
 <LinearLayout android:id="@+id/z3_search_bar" android:layout_width="0dp" android:layout_height="44dp" android:layout_margin="5dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/background_card" android:padding="4dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
 <TextView android:id="@+id/search_title" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
-<com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/name_edit" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/background_edit_box" android:hint="@string/z3_search_hint" android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch" android:paddingHorizontal="10dp" android:textSize="14sp"/>
+<com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/name_edit" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/background_edit_box" android:hint="@string/z3_search_hint" android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch" android:gravity="center_vertical" android:paddingVertical="0dp" android:paddingHorizontal="10dp" android:textSize="14sp"/>
 <ImageButton android:id="@+id/search_view" android:layout_width="44dp" android:layout_height="match_parent" android:background="?android:attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_mod_search" android:contentDescription="@string/download_ui_search"/>
 <TextView android:id="@+id/z3_toggle_filters" android:layout_width="66dp" android:layout_height="match_parent" android:gravity="center" android:text="@string/z3_filters" android:textSize="12sp" android:background="@drawable/background_item" android:clickable="true" android:focusable="true"/>
 </LinearLayout>
@@ -84,7 +84,7 @@
 
     
 </androidx.constraintlayout.widget.ConstraintLayout>
-<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/operate_layout" android:layout_width="196dp" android:layout_height="0dp" android:layout_margin="5dp" android:visibility="gone" android:background="@drawable/background_card" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_search_bar">
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/operate_layout" android:layout_width="174dp" android:layout_height="0dp" android:layout_margin="5dp" android:visibility="gone" android:background="@drawable/background_card" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_search_bar">
 <View android:id="@+id/shadowView" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"/>
 <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/operate_main_layout" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"><ScrollView
                 android:layout_width="0dp"
@@ -152,7 +152,7 @@
                         <com.skydoves.powerspinner.PowerSpinnerView
                             android:id="@+id/platform_spinner"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="36dp" android:gravity="center_vertical" android:paddingVertical="0dp" android:textSize="13sp"
                             android:background="@drawable/background_edit_box"
                             android:paddingHorizontal="@dimen/_8sdp"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -161,7 +161,7 @@
                             app:spinner_arrow_tint="@color/primary_text"
                             app:spinner_popup_background="@drawable/background_edit_box"
                             app:spinner_popup_height="@dimen/_80sdp"
-                            tools:paddingVertical="@dimen/_12sdp" />
+                             />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -182,7 +182,7 @@
                         <com.skydoves.powerspinner.PowerSpinnerView
                             android:id="@+id/sort_spinner"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="36dp" android:gravity="center_vertical" android:paddingVertical="0dp" android:textSize="13sp"
                             android:background="@drawable/background_edit_box"
                             android:paddingHorizontal="@dimen/_8sdp"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -191,7 +191,7 @@
                             app:spinner_arrow_tint="@color/primary_text"
                             app:spinner_popup_background="@drawable/background_edit_box"
                             app:spinner_popup_height="@dimen/_200sdp"
-                            tools:paddingVertical="@dimen/_12sdp" />
+                             />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -212,7 +212,7 @@
                         <com.skydoves.powerspinner.PowerSpinnerView
                             android:id="@+id/category_spinner"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="36dp" android:gravity="center_vertical" android:paddingVertical="0dp" android:textSize="13sp"
                             android:background="@drawable/background_edit_box"
                             android:paddingHorizontal="@dimen/_8sdp"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -221,7 +221,7 @@
                             app:spinner_arrow_tint="@color/primary_text"
                             app:spinner_popup_background="@drawable/background_edit_box"
                             app:spinner_popup_height="@dimen/_200sdp"
-                            tools:paddingVertical="@dimen/_12sdp" />
+                             />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -242,7 +242,7 @@
                         <com.skydoves.powerspinner.PowerSpinnerView
                             android:id="@+id/modloader_spinner"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="36dp" android:gravity="center_vertical" android:paddingVertical="0dp" android:textSize="13sp"
                             android:background="@drawable/background_edit_box"
                             android:paddingHorizontal="@dimen/_8sdp"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -251,7 +251,7 @@
                             app:spinner_arrow_tint="@color/primary_text"
                             app:spinner_popup_background="@drawable/background_edit_box"
                             app:spinner_popup_height="@dimen/_200sdp"
-                            tools:paddingVertical="@dimen/_12sdp" />
+                             />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </LinearLayout>
