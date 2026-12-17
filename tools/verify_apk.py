@@ -35,9 +35,12 @@ def main(apk):
     check(badging[0].startswith("package: name='com.zzz.launcher' "), 'applicationId')
     check("application-label:'Z3 Launcher'" in badging, 'application label')
     check("native-code: 'arm64-v8a'" in badging, 'ABI')
-    layout = subprocess.check_output([tools/'aapt', 'dump', 'xmltree', apk, 'res/layout/activity_launcher.xml'])
-    check(b'fork_notice' in layout or b'Modified By AunZzZ' in subprocess.check_output(
-        [tools/'aapt', 'dump', '--values', 'resources', apk]), 'modifier credit label')
+    # AAPT2 may shorten resource file paths in release APKs.
+    # Verify the compiled credit string using the resource table instead.
+    resources = subprocess.check_output([tools/'aapt', 'dump', '--values', 'resources', apk])
+    if b'Modified By AunZzZ' not in resources:
+        resources = subprocess.check_output([tools/'aapt2', 'dump', 'resources', apk])
+    check(b'Modified By AunZzZ' in resources, 'modifier credit label')
     print(badging[0])
     with ZipFile(apk) as archive:
         check(archive.testzip() is None, 'corrupt APK')
