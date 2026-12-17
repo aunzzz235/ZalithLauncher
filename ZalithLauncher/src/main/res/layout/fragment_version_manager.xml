@@ -344,7 +344,9 @@
                 android:text="@string/version_manager_delete"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/delete_version_icon"
-                app:layout_constraintTop_toBottomOf="@+id/version_copy" />
+                app:layout_constraintTop_toBottomOf="@+id/z3_export_pack" />
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_import_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Import Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/version_copy"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_export_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Export Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_import_pack"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

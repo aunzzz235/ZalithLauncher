@@ -38,6 +38,7 @@
                     android:text="@string/z3_orientation" android:textColor="@color/black_or_white" android:textSize="14sp"/>
             </com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
 
+            <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout android:id="@+id/z3_theme_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?android:attr/selectableItemBackground" android:padding="16dp"><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Adaptive UI color" android:textColor="@color/primary_text" android:textSize="14sp"/></com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout android:id="@+id/z3_wallpaper_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?android:attr/selectableItemBackground" android:padding="16dp"><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/z3_wallpaper_options" android:textColor="@color/primary_text" android:textSize="14sp"/></com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout>
             <com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
                 android:id="@+id/checkLibraries_layout"

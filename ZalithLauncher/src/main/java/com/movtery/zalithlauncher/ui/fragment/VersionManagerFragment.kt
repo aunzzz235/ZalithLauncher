@@ -50,6 +50,8 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
             versionRename.setOnClickListener(fragment)
             versionCopy.setOnClickListener(fragment)
             versionDelete.setOnClickListener(fragment)
+            z3ImportPack.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.importZ3Pack() }
+            z3ExportPack.setOnClickListener { (requireActivity() as? net.kdt.pojavlaunch.LauncherActivity)?.exportZ3Pack() }
         }
     }
 

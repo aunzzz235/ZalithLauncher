@@ -41,6 +41,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        binding.z3ThemeOptions.setOnClickListener { (requireActivity() as? LauncherActivity)?.openZ3ThemeOptions() }
         binding.z3WallpaperOptions.setOnClickListener {
             val host = requireActivity()
             val prefs = host.getSharedPreferences("z3_ui", android.content.Context.MODE_PRIVATE)

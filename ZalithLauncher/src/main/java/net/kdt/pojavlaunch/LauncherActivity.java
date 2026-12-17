@@ -130,6 +130,7 @@ public class LauncherActivity extends BaseActivity {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if (binding != null && f == getCurrentFragment()) updateZ3PageStyle(f);
+            if (binding != null && f.getView() != null && !(f instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) styleZ3Panels(f.getView(), Math.round(AllSettings.getPageOpacity().getValue() * 2.55f));
             if (mSettingsButtonWrapper == null) return;
             mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
         }
@@ -143,6 +144,12 @@ public class LauncherActivity extends BaseActivity {
         }
     };
 
+    private ActivityResultLauncher<String[]> z3ImportPicker;
+    private ActivityResultLauncher<String> z3ExportPicker;
+    private Version z3ExportVersion;
+    private String[] z3ExportParts;
+    private int z3Accent = 0xFF65B8FF;
+    private int z3PanelColor = 0xFF182332;
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
 
@@ -372,6 +379,32 @@ public class LauncherActivity extends BaseActivity {
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        z3ImportPicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri == null) return;
+            new Thread(() -> {
+                try {
+                    File pack = Z3PackFiles.copyImport(this, uri);
+                    runOnUiThread(() -> event(new InstallLocalModpackEvent(new InstallExtra(true, pack.getAbsolutePath()))));
+                } catch (Exception ex) {
+                    runOnUiThread(() -> Toast.makeText(this, "Import: " + ex.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            }, "Z3 import").start();
+        });
+        z3ExportPicker = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+            Version version = z3ExportVersion;
+            String[] parts = z3ExportParts;
+            z3ExportVersion = null;
+            z3ExportParts = null;
+            if (uri == null || version == null || parts == null) return;
+            new Thread(() -> {
+                try {
+                    Z3PackFiles.exportPack(this, uri, version, parts);
+                    runOnUiThread(() -> Toast.makeText(this, "Modpack exported", Toast.LENGTH_LONG).show());
+                } catch (Exception ex) {
+                    runOnUiThread(() -> Toast.makeText(this, "Export: " + ex.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            }, "Z3 export").start();
+        });
         processFragment();
         processViews();
 
@@ -443,6 +476,43 @@ public class LauncherActivity extends BaseActivity {
         ZHTools.swapFragmentWithAnim(current, page, tag, args);
     }
 
+    public void importZ3Pack() {
+        if (ProgressKeeper.getTaskCount() != 0) { Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show(); return; }
+        z3ImportPicker.launch(new String[]{"*/*"});
+    }
+
+    public void exportZ3Pack() {
+        Version selected = VersionsManager.INSTANCE.getCurrentVersion();
+        if (selected == null || selected.getVersionInfo() == null) {
+            Toast.makeText(this, "Select an installed version with version metadata first", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] parts = {"mods", "config", "shaderpacks", "resourcepacks", "saves", "options.txt"};
+        boolean[] chosen = {true, false, true, true, false, false};
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Export local modpack (.mrpack)")
+            .setMultiChoiceItems(parts, chosen, (d, i, checked) -> chosen[i] = checked)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Export", (d, which) -> {
+                java.util.ArrayList<String> selectedParts = new java.util.ArrayList<>();
+                for (int i = 0; i < parts.length; i++) if (chosen[i]) selectedParts.add(parts[i]);
+                z3ExportVersion = selected;
+                z3ExportParts = selectedParts.toArray(new String[0]);
+                z3ExportPicker.launch(selected.getVersionName() + ".mrpack");
+            }).show();
+    }
+
+    public void openZ3ThemeOptions() {
+        android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("UI Color")
+            .setSingleChoiceItems(new String[]{"Z3 Blue", "Wallpaper adaptive", "Purple", "Green", "Rose"}, prefs.getInt("color_mode", 1), (dialog, which) -> {
+                prefs.edit().putInt("color_mode", which).apply();
+                refreshTopBarColor(true);
+                dialog.dismiss();
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
     private void installZ3Navigation() {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
         View rail = findViewById(R.id.z3_nav);
@@ -463,9 +533,9 @@ public class LauncherActivity extends BaseActivity {
                 getOnBackPressedDispatcher().onBackPressed();
             }
         });
-        findViewById(R.id.z3_nav_versions).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.class, com.movtery.zalithlauncher.ui.fragment.VersionsListFragment.TAG, null));
+        findViewById(R.id.z3_nav_versions).setOnClickListener(v -> importZ3Pack());
         findViewById(R.id.z3_nav_downloads).setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
-        findViewById(R.id.z3_nav_accounts).setOnClickListener(v -> openZ3Page(AccountFragment.class, AccountFragment.TAG, null));
+        findViewById(R.id.z3_nav_accounts).setOnClickListener(v -> exportZ3Pack());
         findViewById(R.id.z3_nav_controls).setOnClickListener(v -> openZ3Page(com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment.class, com.movtery.zalithlauncher.ui.fragment.ControlButtonFragment.TAG, null));
         findViewById(R.id.z3_nav_smart).setOnClickListener(v -> { if (ProgressKeeper.getTaskCount() == 0) com.movtery.zalithlauncher.ui.fragment.Z3SmartTools.show(this); });
         findViewById(R.id.z3_nav_files).setOnClickListener(v -> {
@@ -522,6 +592,7 @@ public class LauncherActivity extends BaseActivity {
             View v = findViewById(id); if (v != null) v.setSelected(id == selected);
         }
         binding.containerFragment.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        setPageOpacity(AllSettings.getPageOpacity().getValue());
     }
     public void refreshZ3Wallpaper() { if (binding != null) refreshBackground(); }
 
@@ -690,43 +761,25 @@ public class LauncherActivity extends BaseActivity {
         int fit = prefs.getInt("wallpaper_fit", 0);
         binding.backgroundView.setScaleType(fit == 1 ? android.widget.ImageView.ScaleType.FIT_CENTER : fit == 2 ? android.widget.ImageView.ScaleType.FIT_XY : android.widget.ImageView.ScaleType.CENTER_CROP);
         binding.backgroundView.setAlpha(Math.max(0.2f, Math.min(1f, prefs.getInt("wallpaper_brightness", 85) / 100f)));
-        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, ignored -> refreshTopBarColor(false));
+        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, ignored -> refreshTopBarColor(true));
     }
 
     private void refreshTopBarColor(boolean loadFromBackground) {
-        int backgroundMenuTop = ContextCompat.getColor(this, R.color.background_menu_top);
-
-        if (loadFromBackground) {
+        int mode = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("color_mode", 1);
+        z3Accent = mode == 2 ? 0xFFBE9BFF : mode == 3 ? 0xFF79D8A9 : mode == 4 ? 0xFFFF9DB7 : 0xFF65B8FF;
+        if (mode == 1) {
             Bitmap bitmap = ImageUtils.getBitmapFromImageView(binding.backgroundView);
             if (bitmap != null) {
-                Palette palette = Palette.from(bitmap).generate();
-
-                boolean isDarkMode = ZHTools.isDarkMode(this);
-                binding.topLayout.setBackgroundColor(
-                        isDarkMode ?
-                                palette.getDarkVibrantColor(backgroundMenuTop) :
-                                palette.getLightVibrantColor(backgroundMenuTop)
-                );
-
-                int mutedColor = isDarkMode ?
-                        palette.getLightMutedColor(0xFFFFFFFF) :
-                        palette.getDarkMutedColor(0xFFFFFFFF);
-
-                ColorStateList colorStateList = ColorStateList.valueOf(mutedColor);
-                binding.appTitleText.setTextColor(mutedColor);
-                binding.forkNotice.setTextColor(mutedColor);
-                binding.downloadButton.setImageTintList(colorStateList);
-                binding.settingButton.setImageTintList(colorStateList);
-
-                return;
+                Palette palette = Palette.from(bitmap).maximumColorCount(12).generate();
+                z3Accent = palette.getLightVibrantColor(palette.getVibrantColor(z3Accent));
             }
         }
-        binding.topLayout.setBackgroundColor(getCurrentFragment() instanceof MainMenuFragment ? android.graphics.Color.TRANSPARENT : backgroundMenuTop);
-        binding.appTitleText.setTextColor(ContextCompat.getColor(this, R.color.menu_bar_text));
-        binding.forkNotice.setTextColor(binding.appTitleText.getCurrentTextColor());
-        ColorStateList colorStateList = ColorStateList.valueOf(0xFFFFFFFF);
-        binding.downloadButton.setImageTintList(colorStateList);
-        binding.settingButton.setImageTintList(colorStateList);
+        z3PanelColor = androidx.core.graphics.ColorUtils.blendARGB(0xFF101722, z3Accent, 0.17f);
+        binding.appTitleText.setTextColor(0xFFFFFFFF);
+        for (int id : new int[]{R.id.download_button, R.id.setting_button, R.id.z3_header_home, R.id.z3_header_back}) {
+            ((android.widget.ImageButton)findViewById(id)).setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
+        }
+        setPageOpacity(AllSettings.getPageOpacity().getValue());
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -783,18 +836,36 @@ public class LauncherActivity extends BaseActivity {
         mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
-    private void setPageOpacity(int pageOpacity) {
-        BigDecimal opacity = BigDecimal.valueOf(pageOpacity).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
-        float v = opacity.floatValue();
+    private void styleZ3Panels(View view, int opacity) {
+        if (view == null) return;
+        android.graphics.drawable.Drawable bg = view.getBackground();
+        if (view instanceof android.view.ViewGroup && bg instanceof android.graphics.drawable.GradientDrawable) {
+            android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) bg.mutate();
+            shape.setColor(z3PanelColor);
+            shape.setAlpha(opacity);
+        }
+        if (view instanceof android.widget.CompoundButton) {
+            ((android.widget.CompoundButton)view).setButtonTintList(ColorStateList.valueOf(z3Accent));
+        }
+        if (view.getId() == R.id.play_button) {
+            view.setBackgroundTintList(ColorStateList.valueOf(androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF000000, 0.22f)));
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup)view;
+            for (int n=0; n<group.getChildCount(); n++) styleZ3Panels(group.getChildAt(n), opacity);
+        }
+    }
 
+    private void setPageOpacity(int pageOpacity) {
+        if (binding == null) return;
         binding.containerFragment.setAlpha(1f);
         binding.containerFragment.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-
-        BigDecimal adjustedOpacity = BackgroundManager.hasBackgroundImage(BackgroundType.MAIN_MENU)
-                ? opacity.subtract(BigDecimal.valueOf(0.1)).max(BigDecimal.ZERO)
-                : BigDecimal.ONE;
-
         binding.topLayout.setAlpha(1f);
         binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        int opacity = Math.max(0, Math.min(255, Math.round(pageOpacity * 2.55f)));
+        if (!(getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) {
+            styleZ3Panels(binding.containerFragment, opacity);
+            styleZ3Panels(findViewById(R.id.z3_nav), opacity);
+        }
     }
 }
