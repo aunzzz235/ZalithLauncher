@@ -32,22 +32,35 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
-      - name: Build debug APK with both LWJGL generations
+      - name: Select APK variant
+        id: variant
+        env:
+          OWNER_KEY_CONFIGURED: ${{ secrets.Z3_KEYSTORE_BASE64 != '' }}
         run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$OWNER_KEY_CONFIGURED" = true ]; then
+            echo "type=release" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$GITHUB_REF" = refs/heads/z3-v2 ]; then
+            echo "::error::Owner signing key is required for Z3 release builds"
+            exit 1
+          else
+            echo "type=debug" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Compile APK with both LWJGL generations
+        env:
+          APK_TYPE: ${{ steps.variant.outputs.type }}
+        run: |
+          set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Plauncher_version_code=$(( $(date +%s) / 60 )) :ZalithLauncher:assembleDebug
-      - name: Verify signature, package ID, native libraries and assets
-        run: |
-          mkdir -p dist
-          cp ZalithLauncher/build/outputs/apk/debug/*.apk dist/Z3-Launcher-arm64-debug.apk
-          python3 tools/verify_apk.py dist/Z3-Launcher-arm64-debug.apk
-          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-      - name: Check official client metadata and LWJGL member signatures
-        if: github.event_name == 'workflow_dispatch' && inputs.check_clients
-        run: python3 tools/test-clients.py dist/Z3-Launcher-arm64-debug.apk
-      - name: Sign update APK when owner key is configured
-        id: owner_sign
-        if: github.event_name != 'pull_request'
+          if [ "$APK_TYPE" = release ]; then
+            export ZL_BUILD_TYPE=RELEASE
+            task=assembleRelease
+          else
+            task=assembleDebug
+          fi
+          ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Plauncher_version_code=$(date +%s) ":ZalithLauncher:$task"
+      - name: Sign production APK with permanent owner key
+        if: steps.variant.outputs.type == 'release'
         env:
           Z3_KEYSTORE_BASE64: ${{ secrets.Z3_KEYSTORE_BASE64 }}
           Z3_KEYSTORE_PASSWORD: ${{ secrets.Z3_KEYSTORE_PASSWORD }}
@@ -55,7 +68,7 @@ jobs:
           Z3_KEY_PASSWORD: ${{ secrets.Z3_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$Z3_KEYSTORE_BASE64" ]; then echo "::warning::No owner signing key; debug APK is test-only"; exit 0; fi
+          : "${Z3_KEYSTORE_BASE64:?Missing owner keystore}"
           : "${Z3_KEYSTORE_PASSWORD:?Missing keystore password}"
           : "${Z3_KEY_ALIAS:?Missing key alias}"
           : "${Z3_KEY_PASSWORD:?Missing key password}"
@@ -65,17 +78,39 @@ jobs:
           trap 'rm -f "$keyfile" "$aligned"' EXIT
           printf '%s' "$Z3_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
           mkdir -p dist
-          mapfile -t apks < <(find ZalithLauncher/build/outputs/apk/debug -maxdepth 1 -name '*.apk')
+          mapfile -t apks < <(find ZalithLauncher/build/outputs/apk/release -maxdepth 1 -name '*.apk')
           test "${#apks[@]}" = 1
           "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f 4 "${apks[0]}" "$aligned"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$keyfile" --ks-key-alias "$Z3_KEY_ALIAS" --ks-pass env:Z3_KEYSTORE_PASSWORD --key-pass env:Z3_KEY_PASSWORD --out dist/Z3-Launcher-arm64-update.apk "$aligned"
-          python3 tools/verify_apk.py dist/Z3-Launcher-arm64-update.apk
-          rm dist/Z3-Launcher-arm64-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$keyfile" --ks-key-alias "$Z3_KEY_ALIAS" --ks-pass env:Z3_KEYSTORE_PASSWORD --key-pass env:Z3_KEY_PASSWORD --out dist/Z3-Launcher-arm64-release.apk "$aligned"
+      - name: Collect debug APK for test builds only
+        if: steps.variant.outputs.type == 'debug'
+        run: |
+          mkdir -p dist
+          cp ZalithLauncher/build/outputs/apk/debug/*.apk dist/Z3-Launcher-arm64-debug.apk
+      - name: Verify signature, package ID, native libraries and assets
+        env:
+          APK_TYPE: ${{ steps.variant.outputs.type }}
+        run: |
+          set -euo pipefail
+          apk="dist/Z3-Launcher-arm64-$APK_TYPE.apk"
+          python3 tools/verify_apk.py "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$apk" | tee dist/SIGNING-CERTIFICATE.txt
+          if [ "$APK_TYPE" = release ]; then
+            badging="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk")"
+            if grep -q '^application-debuggable' <<< "$badging"; then
+              echo "::error::Release APK must not be debuggable"
+              exit 1
+            fi
+          fi
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Check official client metadata and LWJGL member signatures
+        if: github.event_name == 'workflow_dispatch' && inputs.check_clients
+        env:
+          APK_TYPE: ${{ steps.variant.outputs.type }}
+        run: python3 tools/test-clients.py "dist/Z3-Launcher-arm64-$APK_TYPE.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Z3-Launcher-${{ steps.owner_sign.outputs.signed == 'true' && 'UPDATE' || 'DEBUG-TEST-ONLY' }}-ARM64-${{ github.run_number }}
+          name: Z3-Launcher-${{ steps.variant.outputs.type == 'release' && 'RELEASE' || 'DEBUG-TEST-ONLY' }}-ARM64-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           compression-level: 0

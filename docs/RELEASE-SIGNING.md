@@ -15,3 +15,7 @@ The push workflow now emits `Z3-Launcher-arm64-update.apk` only when all owner s
 ## Modrinth-only builds and selecting the correct APK
 
 The download browser uses Modrinth only; CurseForge manifest imports are disabled and local supported packs remain available. The push workflow labels unsigned-owner debug artifacts `DEBUG-TEST-ONLY` and emits only the owner-signed APK in an `UPDATE` artifact if signing secrets are configured. Do not mix debug and owner-signed APKs. If the signing key for an installed debug APK is lost, an in-place update is not possible; preserve user data before migrating. The owner must configure the four signing secrets before producing update APKs.
+
+## Production release builds on z3-v2
+
+Push builds on z3-v2 now require owner signing secrets and compile assembleRelease, not a re-signed debug APK. The artifact contains Z3-Launcher-arm64-release.apk, SHA256SUMS.txt and SIGNING-CERTIFICATE.txt (public certificate details). Both workflows use epoch seconds for versionCode, greater than the prior minute-based debug version codes. Keep the same owner key. If a previously installed debug build has a different certificate, back up data before migrating once. Pull requests still use debug test builds without secrets.
