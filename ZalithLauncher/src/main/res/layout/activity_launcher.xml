@@ -18,7 +18,7 @@
         android:background="@color/background_menu_top"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageButton android:id="@+id/z3_toggle_sidebar" android:layout_width="44dp" android:layout_height="44dp" android:padding="13dp" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_toggle" android:contentDescription="@string/z3_toggle_sidebar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        
         <com.movtery.zalithlauncher.ui.view.AnimTextView
             android:id="@+id/app_title_text"
             android:layout_width="wrap_content"
@@ -26,19 +26,19 @@
             android:layout_marginStart="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:textColor="@color/menu_bar_text"
-            android:textSize="17sp"
+            android:textSize="20sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/z3_header_back"
+            app:layout_constraintEnd_toStartOf="@id/download_button"
             android:ellipsize="end"
             android:maxLines="1"
             app:layout_constrainedWidth="true"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintBottom_toTopOf="@id/fork_notice"
-            app:layout_constraintStart_toEndOf="@id/z3_toggle_sidebar"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/z3_header_back"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/fork_notice"
+            android:id="@+id/fork_notice" android:visibility="gone"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="0dp"
@@ -53,11 +53,11 @@
             app:layout_constraintStart_toStartOf="@id/app_title_text"
             app:layout_constraintTop_toBottomOf="@id/app_title_text" />
 
-        <ImageButton android:id="@+id/z3_header_home" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_home" android:contentDescription="@string/z3_go_home" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
-        <ImageButton android:id="@+id/z3_header_back" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="5dp" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_back" android:contentDescription="@string/z3_go_back" app:layout_constraintEnd_toStartOf="@id/z3_header_home" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <ImageButton android:id="@+id/z3_header_home" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_home" android:contentDescription="@string/z3_go_home" app:layout_constraintEnd_toStartOf="@id/setting_button" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <ImageButton android:id="@+id/z3_header_back" android:layout_width="40dp" android:layout_height="40dp" android:visibility="gone" android:padding="9dp" android:scaleType="centerInside" android:background="@drawable/z3_nav_state" android:src="@drawable/z3_ic_back" android:contentDescription="@string/z3_go_back" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
         <ImageButton
             android:id="@+id/download_button"
-            android:visibility="gone"
+            android:visibility="visible"
             android:layout_width="44dp"
             android:layout_height="0dp"
             android:layout_marginEnd="@dimen/_8sdp"
@@ -68,13 +68,13 @@
             android:scaleX="1.04"
             android:scaleY="1.04"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/setting_button"
+            app:layout_constraintEnd_toStartOf="@id/z3_header_home"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="#FFF" />
 
         <ImageButton
             android:id="@+id/setting_button"
-            android:visibility="gone"
+            android:visibility="visible"
             android:layout_width="44dp"
             android:layout_height="0dp"
             android:layout_marginEnd="@dimen/_8sdp"
@@ -88,22 +88,23 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <ScrollView android:id="@+id/z3_nav" android:layout_width="48dp" android:layout_height="0dp" android:layout_marginStart="7dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:background="@drawable/z3_rail" android:scrollbars="vertical" android:fadeScrollbars="true" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/top_layout" app:layout_constraintBottom_toTopOf="@id/progress_layout"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="4dp"><ImageButton android:id="@+id/z3_nav_home" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_home" android:contentDescription="Home" android:background="@drawable/z3_nav_state"/>
+    <ScrollView android:id="@+id/z3_nav" android:layout_width="48dp" android:layout_height="0dp" android:layout_marginStart="7dp" android:layout_marginTop="7dp" android:layout_marginBottom="7dp" android:background="@drawable/z3_rail" android:scrollbars="vertical" android:fadeScrollbars="true" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/top_layout" app:layout_constraintBottom_toTopOf="@id/z3_toggle_sidebar"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="4dp"><ImageButton android:id="@+id/z3_nav_home" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_home" android:contentDescription="Home" android:background="@drawable/z3_nav_state"/>
 <ImageButton android:id="@+id/z3_nav_versions" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_versions" android:contentDescription="Versions" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_downloads" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Downloads" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_downloads" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Downloads" android:background="@drawable/z3_nav_state"/>
 <ImageButton android:id="@+id/z3_nav_accounts" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_accounts" android:contentDescription="Accounts" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_controls" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_controls" android:contentDescription="Controls" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_smart" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_smart" android:contentDescription="Smart Tools" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_controls" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_controls" android:contentDescription="Controls" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_smart" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_smart" android:contentDescription="Smart Tools" android:background="@drawable/z3_nav_state"/>
 <ImageButton android:id="@+id/z3_nav_files" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_files" android:contentDescription="Files" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_settings" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_settings" android:contentDescription="Settings" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_about" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_about" android:contentDescription="About" android:background="@drawable/z3_nav_state"/></LinearLayout></ScrollView>
+<ImageButton android:id="@+id/z3_nav_settings" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_settings" android:contentDescription="Settings" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_about" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="7dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_about" android:contentDescription="About" android:background="@drawable/z3_nav_state"/></LinearLayout></ScrollView>
+    <ImageButton android:id="@+id/z3_toggle_sidebar" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="4dp" android:padding="6dp" android:background="@drawable/z3_glass" android:src="@drawable/z3_ic_toggle" android:contentDescription="@string/z3_toggle_sidebar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintBottom_toTopOf="@id/progress_layout"/>
     <!-- Holding most of the dynamic content -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_margin="7dp"
-        app:layout_constraintStart_toEndOf="@id/z3_nav"
+        app:layout_constraintStart_toEndOf="@id/z3_nav" app:layout_goneMarginStart="38dp"
         app:layout_constraintBottom_toTopOf="@id/progress_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_layout" />

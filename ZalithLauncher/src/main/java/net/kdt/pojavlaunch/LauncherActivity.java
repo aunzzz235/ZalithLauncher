@@ -131,11 +131,7 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if (binding != null && f == getCurrentFragment()) updateZ3PageStyle(f);
             if (mSettingsButtonWrapper == null) return;
-            if (f instanceof MainMenuFragment) {
-                mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
-            } else {
-                mSettingsButtonWrapper.setButtonType(ButtonType.HOME);
-            }
+            mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
         }
     };
 
@@ -449,7 +445,7 @@ public class LauncherActivity extends BaseActivity {
     private void installZ3Navigation() {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
         View rail = findViewById(R.id.z3_nav);
-        rail.setVisibility(prefs.getBoolean("sidebar_visible", true) ? View.VISIBLE : View.GONE);
+        rail.setVisibility(prefs.getBoolean("sidebar_visible", false) ? View.VISIBLE : View.GONE);
         findViewById(R.id.z3_toggle_sidebar).setOnClickListener(v -> {
             boolean show = rail.getVisibility() != View.VISIBLE;
             rail.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -494,12 +490,23 @@ public class LauncherActivity extends BaseActivity {
         if (binding == null || page == null) return;
         boolean login = page instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
         findViewById(R.id.top_layout).setVisibility(login ? View.GONE : View.VISIBLE);
-        findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", true) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", false) ? View.VISIBLE : View.GONE);
         applyZ3Orientation();
         boolean home = page instanceof MainMenuFragment;
+        String title = page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
+        if (home) {
+            android.text.SpannableString brand = new android.text.SpannableString("Z3 Launcher");
+            brand.setSpan(new android.text.style.ForegroundColorSpan(0xFF67DFFF), 0, 2, 33);
+            brand.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD_ITALIC), 0, 2, 33);
+            brand.setSpan(new android.text.style.RelativeSizeSpan(1.3f), 0, 2, 33);
+            binding.appTitleText.setText(brand);
+        } else {
+            binding.appTitleText.setText(title);
+        }
         View back = findViewById(R.id.z3_header_back);
         View homeButton = findViewById(R.id.z3_header_home);
-        back.setEnabled(!home); back.setAlpha(home ? 0.35f : 1f);
+        back.setVisibility(home ? View.GONE : View.VISIBLE);
+        findViewById(R.id.z3_toggle_sidebar).setVisibility(login ? View.GONE : View.VISIBLE);
         homeButton.setEnabled(!home); homeButton.setAlpha(home ? 0.35f : 1f);
         int selected = page instanceof MainMenuFragment ? R.id.z3_nav_home :
                 page instanceof AccountFragment ? R.id.z3_nav_accounts :
@@ -522,32 +529,9 @@ public class LauncherActivity extends BaseActivity {
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         mSettingsButtonWrapper = new SettingsButtonWrapper(binding.settingButton);
         mSettingsButtonWrapper.setOnTypeChangeListener(type -> ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse));
-        binding.downloadButton.setOnClickListener(v -> {
-            Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
-            if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
-                ViewAnimUtils.setViewAnim(binding.downloadButton, Animations.Pulse);
-                ZHTools.swapFragmentWithAnim(fragment, DownloadFragment.class, DownloadFragment.TAG, null);
-            }
-        });
-        binding.settingButton.setOnClickListener(v -> {
-            ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse);
-            Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
-            if (fragment instanceof MainMenuFragment) {
-                ZHTools.swapFragmentWithAnim(fragment, SettingsFragment.class, SettingsFragment.TAG, null);
-            } else {
-                // The setting button doubles as a home button now
-                Tools.backToMainMenu(this);
-            }
-        });
-        binding.appTitleText.setText(InfoDistributor.APP_NAME);
-        binding.appTitleText.setOnClickListener(v -> {
-            String shiftedString = StringUtils.shiftString(binding.appTitleText.getText().toString(), ShiftDirection.RIGHT, 1);
-            if (new Random().nextInt(100) < 20 && shiftedString.equals(InfoDistributor.APP_NAME)) {
-                ErrorActivity.showEasterEgg(this);
-                return;
-            }
-            binding.appTitleText.setText(InfoDistributor.APP_NAME);
-        });
+        binding.downloadButton.setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
+        binding.settingButton.setOnClickListener(v -> openZ3Page(SettingsFragment.class, SettingsFragment.TAG, null));
+        updateZ3PageStyle(getCurrentFragment());
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
         binding.progressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
