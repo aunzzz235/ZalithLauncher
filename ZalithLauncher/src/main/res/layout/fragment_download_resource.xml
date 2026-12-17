@@ -165,8 +165,6 @@
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    <Button android:id="@+id/z3_curseforge_key" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginHorizontal="6dp" android:text="CurseForge API key" android:textAllCaps="false" android:textSize="12sp"/>
-
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:id="@+id/sort_layout"
                         android:layout_width="match_parent"

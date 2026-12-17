@@ -11,3 +11,7 @@ Ely.by and LittleSkin shortcuts use the existing Yggdrasil endpoint-discovery fl
 ## Automatic update APKs
 
 The push workflow now emits `Z3-Launcher-arm64-update.apk` only when all owner signing secrets are configured. Use that artifact consistently. Debug APKs remain test-only and cannot be assumed to update each other. Both workflows use a time-based increasing version code. An already-installed APK signed with a different key cannot be updated in place; obtain the matching original key or back up data and migrate once. Never commit signing secrets.
+
+## Modrinth-only builds and selecting the correct APK
+
+The download browser uses Modrinth only; CurseForge manifest imports are disabled and local supported packs remain available. The push workflow labels unsigned-owner debug artifacts `DEBUG-TEST-ONLY` and emits only the owner-signed APK in an `UPDATE` artifact if signing secrets are configured. Do not mix debug and owner-signed APKs. If the signing key for an installed debug APK is lost, an in-place update is not possible; preserve user data before migrating. The owner must configure the four signing secrets before producing update APKs.

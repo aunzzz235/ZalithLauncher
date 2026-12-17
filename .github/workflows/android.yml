@@ -33,8 +33,6 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
       - name: Build debug APK with both LWJGL generations
-        env:
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Plauncher_version_code=$(( $(date +%s) / 60 )) :ZalithLauncher:assembleDebug
@@ -48,6 +46,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.check_clients
         run: python3 tools/test-clients.py dist/Z3-Launcher-arm64-debug.apk
       - name: Sign update APK when owner key is configured
+        id: owner_sign
         if: github.event_name != 'pull_request'
         env:
           Z3_KEYSTORE_BASE64: ${{ secrets.Z3_KEYSTORE_BASE64 }}
@@ -71,10 +70,12 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f 4 "${apks[0]}" "$aligned"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$keyfile" --ks-key-alias "$Z3_KEY_ALIAS" --ks-pass env:Z3_KEYSTORE_PASSWORD --key-pass env:Z3_KEY_PASSWORD --out dist/Z3-Launcher-arm64-update.apk "$aligned"
           python3 tools/verify_apk.py dist/Z3-Launcher-arm64-update.apk
+          rm dist/Z3-Launcher-arm64-debug.apk
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Z3-Launcher-ARM64-${{ github.run_number }}
+          name: Z3-Launcher-${{ steps.owner_sign.outputs.signed == 'true' && 'UPDATE' || 'DEBUG-TEST-ONLY' }}-ARM64-${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           compression-level: 0

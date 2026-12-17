@@ -268,6 +268,10 @@ public class LauncherActivity extends BaseActivity {
 
         File dirGameModpackFile = new File(installExtra.modpackPath);
         ModPackInfo info = ModPackUtils.determineModpack(dirGameModpackFile);
+        if (info.getType() == ModPackUtils.ModPackEnum.CURSEFORGE) {
+            Toast.makeText(this, "CurseForge manifest packs are disabled. Import a Modrinth .mrpack or supported local ZIP instead.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (info.getType() == ModPackUtils.ModPackEnum.UNKNOWN) {
             InstallLocalModPack.showUnSupportDialog(this);
             return;

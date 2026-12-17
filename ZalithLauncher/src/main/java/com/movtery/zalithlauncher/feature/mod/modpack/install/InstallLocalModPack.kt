@@ -44,12 +44,7 @@ class InstallLocalModPack {
                     val versionPath = VersionsManager.getVersionPath(customVersionName)
 
                     when (type) {
-                        ModPackEnum.CURSEFORGE -> {
-                            modLoader = curseforgeModPack(zipFile, versionPath) ?: return null
-                            VersionConfig.createIsolation(versionPath).save()
-
-                            return modLoader
-                        }
+                        ModPackEnum.CURSEFORGE -> throw UnsupportedOperationException("CurseForge imports are disabled in this build")
 
                         ModPackEnum.MCBBS -> {
                             val mcbbsEntry = modpackZipFile.getEntry("mcbbs.packmeta")

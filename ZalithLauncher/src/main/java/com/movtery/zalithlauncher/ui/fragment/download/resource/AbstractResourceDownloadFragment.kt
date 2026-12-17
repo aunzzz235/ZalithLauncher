@@ -49,7 +49,7 @@ abstract class AbstractResourceDownloadFragment(
     private val classify: Classify,
     private val categoryList: List<Category>,
     private val showModloader: Boolean,
-    private val recommendedPlatform: Platform = if (classify == Classify.WORLD) Platform.CURSEFORGE else Platform.MODRINTH
+    private val recommendedPlatform: Platform = Platform.MODRINTH
 ) : FragmentWithAnim(R.layout.fragment_download_resource) {
     private lateinit var binding: FragmentDownloadResourceBinding
 
@@ -57,7 +57,7 @@ abstract class AbstractResourceDownloadFragment(
     private lateinit var mSortAdapter: ObjectSpinnerAdapter<Sort>
     private lateinit var mCategoryAdapter: ObjectSpinnerAdapter<Category>
     private lateinit var mModLoaderAdapter: ObjectSpinnerAdapter<ModLoader>
-    private var mCurrentPlatform: Platform = recommendedPlatform
+    private val mCurrentPlatform: Platform = Platform.MODRINTH
     private val mFilters: Filters = Filters()
 
     private val mInfoAdapter = InfoAdapter(parentFragment,
@@ -119,10 +119,7 @@ abstract class AbstractResourceDownloadFragment(
                 closeSpinner()
                 operateLayout.visibility = if (operateLayout.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             }
-            statusText.setOnClickListener {
-                if (mCurrentPlatform == Platform.CURSEFORGE) showCurseForgeKeyDialog() else search()
-            }
-            z3CurseforgeKey?.setOnClickListener { showCurseForgeKeyDialog() }
+            statusText.setOnClickListener { search() }
             nameEdit.doAfterTextChanged { text ->
                 mFilters.name = text?.toString() ?: ""
             }
@@ -152,7 +149,7 @@ abstract class AbstractResourceDownloadFragment(
         }
 
         // 初始化 Spinner
-        mPlatformAdapter.setItems(Platform.entries)
+        mPlatformAdapter.setItems(listOf(Platform.MODRINTH))
         mSortAdapter.setItems(Sort.entries)
         mCategoryAdapter.setItems(categoryList)
         mModLoaderAdapter.setItems(ModLoader.entries)
@@ -161,11 +158,7 @@ abstract class AbstractResourceDownloadFragment(
             initInstallButton(binding.installButton)
 
             setSpinner(platformSpinner, mPlatformAdapter)
-            setSpinnerListener<Platform>(platformSpinner) {
-                if (mCurrentPlatform == it) return@setSpinnerListener
-                mCurrentPlatform = it
-                search()
-            }
+            platformSpinner.isEnabled = false
 
             setSpinner(sortSpinner, mSortAdapter)
             setSpinnerListener<Sort>(sortSpinner) { mFilters.sort = it }
@@ -209,7 +202,7 @@ abstract class AbstractResourceDownloadFragment(
 
     private fun initSpinnerIndex() {
         binding.apply {
-            platformSpinner.selectItemByIndex(recommendedPlatform.ordinal)
+            platformSpinner.selectItemByIndex(0)
             sortSpinner.selectItemByIndex(0)
             categorySpinner.selectItemByIndex(0)
             if (showModloader) modloaderSpinner.selectItemByIndex(0)
@@ -241,33 +234,10 @@ abstract class AbstractResourceDownloadFragment(
         }
     }
 
-    private fun showCurseForgeKeyDialog() {
-        val context = requireContext()
-        val prefs = context.getSharedPreferences("z3_curseforge", android.content.Context.MODE_PRIVATE)
-        val input = android.widget.EditText(context).apply {
-            hint = "Your CurseForge API key"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setSingleLine(true)
-            setText(prefs.getString("api_key", ""))
-        }
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle("CurseForge API key")
-            .setMessage("Use your authorized CurseForge API key. It is saved locally; leave blank to use the build key.")
-            .setView(input)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton("Save & retry") { _, _ ->
-                val key = input.text.toString().trim()
-                prefs.edit().apply { if (key.isEmpty()) remove("api_key") else putString("api_key", key) }.apply()
-                if (isAdded && view != null) search()
-            }.show()
-    }
-
     private fun onSearchError(error: Int) {
         binding.apply {
             statusText.text = when (error) {
-                ERROR_INTERNAL -> if (mCurrentPlatform == Platform.CURSEFORGE) {
-                    if (!com.movtery.zalithlauncher.feature.download.utils.PlatformUtils.hasCurseForgeKey()) "CurseForge requires an API key. Tap here to configure it, or switch to Modrinth." else "CurseForge request failed. Tap here to change the API key or retry."
-                } else getString(R.string.z3_search_error)
+                ERROR_INTERNAL -> getString(R.string.z3_search_error)
                 ERROR_PLATFORM_NOT_SUPPORTED -> getString(R.string.download_search_platform_not_supported)
                 else -> getString(R.string.download_search_no_result)
             }
@@ -321,10 +291,14 @@ abstract class AbstractResourceDownloadFragment(
      * 清除上一次的搜索状态，然后执行搜索
      */
     private fun search() {
-        if (mCurrentPlatform == Platform.CURSEFORGE && !com.movtery.zalithlauncher.feature.download.utils.PlatformUtils.hasCurseForgeKey()) {
+        if (classify == Classify.WORLD) {
             mTaskInProgress?.cancel(true)
             mTaskInProgress = null
-            onSearchError(ERROR_INTERNAL)
+            mLastPage = true
+            setLoadingLayout(false)
+            setRecyclerView(false)
+            binding.statusText.text = "Online world downloads are unavailable in this build. Open Filters to import a local world ZIP."
+            setStatusText(true)
             return
         }
         setStatusText(false)
