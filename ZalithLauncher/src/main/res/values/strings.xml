@@ -411,6 +411,12 @@
     <string name="setting_category_experimental_patches">Experimental Patches</string>
     <string name="setting_category_support">External Support</string>
     <string name="setting_renderer_title">Renderer</string>
+    <string name="setting_graphics_api_title">Graphics API</string>
+    <string name="setting_graphics_api_desc">For SDL3 Minecraft versions. Overrides the legacy Vulkan (SDL3) renderer choice. OpenGL is recommended for Iris.</string>
+    <string name="setting_graphics_api_follow">Follow game settings</string>
+    <string name="setting_graphics_api_opengl">OpenGL</string>
+    <string name="setting_graphics_api_first_opengl">OpenGL on first launch</string>
+    <string name="setting_graphics_api_vulkan">Vulkan</string>
     <string name="setting_renderer_from_plugins">From %s Plugin</string>
     <string name="setting_renderer_local_import_title">Local Renderer Import</string>
     <string name="setting_renderer_local_import_desc">In addition to installing software-rendering plugins, the launcher also supports importing renderer plugins locally. However, some devices may not be able to use local renderer plugins, so use with caution!</string>

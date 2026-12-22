@@ -8,6 +8,8 @@ gson=ZalithLauncher/libs/gson-2.8.6.jar
 javac -cp "$gson" -d "$out" \
     "$base/java/com/movtery/zalithlauncher/launch/RuntimeProfile.java" tools/RuntimeProfileTest.java
 java -cp "$out:$gson" RuntimeProfileTest
+javac -d "$out" "$base/java/com/movtery/zalithlauncher/launch/GraphicsApiPolicy.java" tools/GraphicsApiPolicyTest.java
+java -cp "$out" GraphicsApiPolicyTest
 glfw="$base/jni/glfw"
 cc -std=gnu11 -O2 -pthread -Wall -Wextra -I"$glfw" "$glfw/event_wait.c" \
     "$glfw/tests/event_wait_test.c" -lm -o "$out/event_wait_test"

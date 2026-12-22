@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setting_graphics_api_title">Graphics API</string>
+    <string name="setting_graphics_api_desc">Untuk Minecraft berbasis SDL3. Menggantikan pilihan renderer Vulkan (SDL3) lama. OpenGL disarankan untuk Iris.</string>
+    <string name="setting_graphics_api_follow">Ikuti pengaturan game</string>
+    <string name="setting_graphics_api_opengl">OpenGL</string>
+    <string name="setting_graphics_api_first_opengl">OpenGL hanya saat pertama kali dijalankan</string>
+    <string name="setting_graphics_api_vulkan">Vulkan</string>
+</resources>

@@ -17,6 +17,9 @@ class AllSettings {
         val renderer = StringSettingUnit("renderer", "opengles2")
 
         @JvmStatic
+        val graphicsApi = StringSettingUnit("graphicsApi", com.movtery.zalithlauncher.launch.GraphicsApiPolicy.OPENGL)
+
+        @JvmStatic
         val driver = StringSettingUnit("driver", "Turnip")
 
         @JvmStatic

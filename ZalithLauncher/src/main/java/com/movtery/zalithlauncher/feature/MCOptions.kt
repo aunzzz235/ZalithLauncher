@@ -22,6 +22,7 @@ object MCOptions {
      * 初始化 MCOptions
      * 检查 options.txt 是否存在，如果不存在，将会复制一份默认的 options.txt 文件
      */
+    @Synchronized
     fun setup(context: Context, versionGetter: MinecraftVersionGetter) {
         this.versionGetter = versionGetter
         parameterMap.clear()
@@ -46,6 +47,7 @@ object MCOptions {
         load()
     }
 
+    @Synchronized
     private fun load() {
         val optionFile = getOptionsFile().apply {
             if (!exists()) {
@@ -74,14 +76,26 @@ object MCOptions {
         }
     }
 
+    @Synchronized
     fun set(key: String, value: String) {
         parameterMap[key] = value
     }
 
+    @Synchronized
     fun get(key: String): String? = parameterMap[key]
 
+    @Synchronized
     fun containsKey(key: String): Boolean = key in parameterMap
 
+    /** Save a launch-time change without the file observer interleaving load and save. */
+    @Synchronized
+    fun setAndSave(key: String, value: String) {
+        load()
+        set(key, value)
+        save()
+    }
+
+    @Synchronized
     fun save() {
         getOptionsFile().takeIf { it.exists() }?.let { optionsFile ->
             val optionsString = parameterMap.entries.joinToString("\n") { "${it.key}:${it.value}" }

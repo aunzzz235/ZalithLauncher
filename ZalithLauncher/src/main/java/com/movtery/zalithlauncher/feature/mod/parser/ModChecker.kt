@@ -23,6 +23,7 @@ class ModChecker {
         var hasIMBlockerOrInGameIME: Boolean = false
         var hasReplayMod: Boolean = false
         var hasBorderlesswindow: Boolean = false
+        var hasIris: Boolean = false
 
         private fun Boolean.getInt(): Int = if (this) 1 else 0
         private fun Int.toBoolean(): Boolean = this != 0
@@ -37,6 +38,7 @@ class ModChecker {
             hasIMBlockerOrInGameIME = parcel.readInt().toBoolean()
             hasReplayMod = parcel.readInt().toBoolean()
             hasBorderlesswindow = parcel.readInt().toBoolean()
+            hasIris = parcel.readInt().toBoolean()
         }
 
         override fun describeContents(): Int = 0
@@ -51,6 +53,7 @@ class ModChecker {
             dest.writeInt(hasIMBlockerOrInGameIME.getInt())
             dest.writeInt(hasReplayMod.getInt())
             dest.writeInt(hasBorderlesswindow.getInt())
+            dest.writeInt(hasIris.getInt())
         }
 
         companion object CREATOR : Parcelable.Creator<ModCheckResult> {
@@ -79,6 +82,7 @@ class ModChecker {
 
             modInfoList.forEach { mod ->
                 when (mod.id) {
+                    "iris" -> modResult.hasIris = true
                     "touchcontroller" -> {
                         if (!modResult.hasTouchController) {
                             modResult.hasTouchController = true

@@ -15,6 +15,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.SettingsFragmentVideoBinding
 import com.movtery.zalithlauncher.event.single.LauncherIgnoreNotchEvent
 import com.movtery.zalithlauncher.feature.log.Logging
+import com.movtery.zalithlauncher.launch.GraphicsApiPolicy
 import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager
 import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.renderer.Renderers
@@ -115,6 +116,22 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             binding.rendererValue,
             renderers.rendererNames.toTypedArray(),
             renderers.rendererIdentifier.toTypedArray()
+        )
+
+        ListSettingsWrapper(
+            context,
+            AllSettings.graphicsApi,
+            binding.graphicsApiLayout,
+            binding.graphicsApiTitle,
+            binding.graphicsApiValue,
+            arrayOf(
+                getString(R.string.setting_graphics_api_follow),
+                getString(R.string.setting_graphics_api_opengl),
+                getString(R.string.setting_graphics_api_first_opengl),
+                getString(R.string.setting_graphics_api_vulkan)
+            ),
+            arrayOf(GraphicsApiPolicy.FOLLOW, GraphicsApiPolicy.OPENGL,
+                GraphicsApiPolicy.FIRST_OPENGL, GraphicsApiPolicy.VULKAN)
         )
 
         binding.rendererDownload.setOnClickListener { ZHTools.openLink(context, UrlManager.URL_FCL_RENDERER_PLUGIN) }

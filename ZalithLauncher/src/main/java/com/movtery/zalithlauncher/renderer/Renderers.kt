@@ -90,6 +90,7 @@ object Renderers {
             false
         } else {
             this.renderers.add(renderer)
+            compatibleRenderers = null // A newly discovered plugin changes the available list.
             Logging.i("Renderers", "Renderer loaded: ${renderer.getRendererName()} (${renderer.getRendererId()} - ${renderer.getUniqueIdentifier()})")
             true
         }

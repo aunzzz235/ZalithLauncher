@@ -297,13 +297,23 @@ public final class JREUtils {
     private static void setCustomEnv(Map<String, String> envMap) throws Throwable {
         File customEnvFile = new File(PathManager.DIR_GAME_HOME, "custom_env.txt");
         if (customEnvFile.exists() && customEnvFile.isFile()) {
-            BufferedReader reader = new BufferedReader(new FileReader(customEnvFile));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                int index = line.indexOf("=");
-                envMap.put(line.substring(0, index), line.substring(index + 1));
+            try (BufferedReader reader = new BufferedReader(new FileReader(customEnvFile))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (line.trim().isEmpty() || line.trim().startsWith("#")) continue;
+                    int index = line.indexOf('=');
+                    if (index <= 0) {
+                        Logging.w("JREUtils", "Ignoring malformed custom_env.txt entry");
+                        continue;
+                    }
+                    String key = line.substring(0, index).trim();
+                    if (!key.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+                        Logging.w("JREUtils", "Ignoring invalid custom environment variable name");
+                        continue;
+                    }
+                    envMap.put(key, line.substring(index + 1));
+                }
             }
-            reader.close();
         }
     }
 
@@ -482,7 +492,7 @@ public final class JREUtils {
             RendererInterface renderer = Renderers.INSTANCE.getCurrentRenderer();
             if (renderer instanceof MobileGluesRenderer && ((MobileGluesRenderer) renderer).getPreferVulkan()
                     && !prepareVulkan()) {
-                throw new IllegalStateException("Vulkan loader unavailable. Select MobileGlues in Video settings.");
+                throw new IllegalStateException("Vulkan loader unavailable. Select Graphics API > OpenGL in Video settings and try again.");
             }
         }
         initJavaRuntime(runtimeHome);

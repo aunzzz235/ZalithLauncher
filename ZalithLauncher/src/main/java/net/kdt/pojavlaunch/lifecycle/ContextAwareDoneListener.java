@@ -49,6 +49,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     @Override
     public void onDownloadDone() {
+        mVersion.setModCheckResult(null); // Do not reuse results after mods are removed.
         AtomicInteger progressCount = new AtomicInteger(0);
         ModParser.checkAllMods(mVersion, new ModParserListener() {
             @Override

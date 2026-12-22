@@ -14,6 +14,7 @@ import com.movtery.zalithlauncher.feature.accounts.AccountsManager
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.feature.version.Version
 import com.movtery.zalithlauncher.renderer.Renderers
+import com.movtery.zalithlauncher.renderer.renderers.GL4ESRenderer
 import com.movtery.zalithlauncher.renderer.renderers.MobileGluesRenderer
 import com.movtery.zalithlauncher.feature.MCOptions
 import com.movtery.zalithlauncher.plugins.renderer.RendererPluginManager
@@ -131,21 +132,34 @@ class LaunchGame {
             val assets = RuntimeAssets(activity, profile)
             val mali = ZHTools.isMaliGPU()
             val selected = Renderers.getCurrentRenderer()
+            val hasIris = minecraftVersion.modCheckResult?.hasIris == true
             if (profile.sdl) {
-                // ZL1 GL4ES, VirGL and OSMesa do not create SDL3 EGL contexts.
-                // Leave the user's saved renderer for older versions untouched.
-                if (selected !is MobileGluesRenderer && RendererPluginManager.selectedRendererPlugin == null) {
+                // Native Vulkan requires the SDL3 loader path, while OpenGL uses a compatible
+                // Android GL renderer. Never persist a temporary renderer substitution.
+                val mode = AllSettings.graphicsApi.getValue()
+                val rawBackend = MCOptions.get(GraphicsApiPolicy.OPTION)
+                val backend = GraphicsApiPolicy.resolve(
+                    mode, rawBackend, Tools.checkVulkanSupport(activity.packageManager)
+                )
+                if (backend == GraphicsApiPolicy.VULKAN) {
+                    Renderers.setCurrentRenderer(activity, MobileGluesRenderer.VULKAN)
+                } else if ((selected is MobileGluesRenderer && selected.preferVulkan)
+                    || (selected !is MobileGluesRenderer && RendererPluginManager.selectedRendererPlugin == null)) {
                     Renderers.setCurrentRenderer(activity, MobileGluesRenderer.MOBILEGLUES)
                 }
-                val renderer = Renderers.getCurrentRenderer()
-                val preferVk = renderer is MobileGluesRenderer && renderer.preferVulkan
-                val backend = if (preferVk) "\"vulkan\"" else "\"opengl\""
-                if (MCOptions.get("preferredGraphicsBackend") != backend) {
-                    MCOptions.set("preferredGraphicsBackend", backend)
-                    MCOptions.save()
+                val encoded = GraphicsApiPolicy.encode(backend)
+                if (GraphicsApiPolicy.shouldWrite(mode, rawBackend, backend)) {
+                    MCOptions.setAndSave(GraphicsApiPolicy.OPTION, encoded)
                 }
-            } else if (selected is MobileGluesRenderer && selected.preferVulkan) {
+                Logger.appendToLog("Graphics API: $backend (mode=$mode, previous=$rawBackend, Iris=$hasIris)")
+                if (hasIris && backend == GraphicsApiPolicy.VULKAN) {
+                    Logger.appendToLog("Iris: if shaders are blank, select OpenGL in Video settings and restart the game.")
+                }
+            } else if ((selected is MobileGluesRenderer && selected.preferVulkan)
+                || (hasIris && !profile.legacy && selected is GL4ESRenderer)) {
+                // GL4ES lacks the modern GL features Iris needs; MobileGlues has shader support.
                 Renderers.setCurrentRenderer(activity, MobileGluesRenderer.MOBILEGLUES)
+                if (hasIris) Logger.appendToLog("Iris: using MobileGlues for this launch.")
             }
             Logger.appendToLog("LWJGL ${profile.lwjgl}, SDL3=${profile.sdl}, JNA=${profile.jna}, Mali=$mali")
 

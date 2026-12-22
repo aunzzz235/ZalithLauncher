@@ -151,22 +151,21 @@ class ModParser {
     private fun parseFabricMod(modFile: File, jarStream: JarInputStream): ModInfo {
         val content = jarStream.bufferedReader().use(BufferedReader::readText)
         val jsonObject = JsonParser.parseString(content).asJsonObject
+        val id = jsonObject["id"].asString
+        val authors = jsonObject.get("authors")?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.mapNotNull { author ->
+                when {
+                    author.isJsonObject -> author.asJsonObject.get("name")
+                    author.isJsonPrimitive -> author
+                    else -> null
+                }?.takeIf { it.isJsonPrimitive }?.asString
+            }?.toTypedArray() ?: emptyArray()
         return ModInfo(
-            jsonObject["id"].asString,
+            id,
             jsonObject["version"].asString,
-            jsonObject["name"].asString,
-            jsonObject["description"].asString,
-            jsonObject.get("authors").asJsonArray.let { authorsArray ->
-                val authorsList = mutableListOf<String>()
-                authorsArray.forEach { authorElement ->
-                    val authorName: String = (
-                            if (authorElement.isJsonObject) authorElement.asJsonObject?.get("name")?.asString
-                            else authorElement.asString
-                            ) ?: return@forEach
-                    authorsList.add(authorName)
-                }
-                authorsList.toTypedArray()
-            }
+            jsonObject.get("name")?.takeIf { it.isJsonPrimitive }?.asString ?: id,
+            jsonObject.get("description")?.takeIf { it.isJsonPrimitive }?.asString ?: "",
+            authors
         ).apply { file = modFile }
     }
 
