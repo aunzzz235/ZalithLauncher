@@ -23,7 +23,6 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.palette.graphics.Palette;
 
 import com.kdt.mcgui.ProgressLayout;
 import com.movtery.anim.AnimPlayer;
@@ -83,7 +82,7 @@ import com.movtery.zalithlauncher.utils.StoragePermissionsUtils;
 import com.movtery.zalithlauncher.utils.ZHTools;
 import com.movtery.zalithlauncher.utils.anim.ViewAnimUtils;
 import com.movtery.zalithlauncher.utils.file.FileTools;
-import com.movtery.zalithlauncher.utils.image.ImageUtils;
+import com.movtery.zalithlauncher.ui.WallpaperColorPolicy;
 import com.movtery.zalithlauncher.utils.stringutils.ShiftDirection;
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils;
 
@@ -148,8 +147,15 @@ public class LauncherActivity extends BaseActivity {
     private ActivityResultLauncher<String> z3ExportPicker;
     private Version z3ExportVersion;
     private String[] z3ExportParts;
-    private int z3Accent = 0xFF65B8FF;
-    private int z3PanelColor = 0xFF182332;
+    private WallpaperColorPolicy.Theme z3Colors = WallpaperColorPolicy.fixed(0xFF65B8FF);
+    private int z3Accent = z3Colors.accent;
+    private int z3PanelColor = z3Colors.panel;
+    private WeakReference<android.graphics.drawable.Drawable> z3SampledWallpaper = new WeakReference<>(null);
+    private WallpaperColorPolicy.Theme z3WallpaperColors = z3Colors;
+    private final java.util.WeakHashMap<View, Integer> z3NavAccent = new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<View, Integer> z3ControlAccent = new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Integer> z3RippleAccent = new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Integer> z3TonalShapes = new java.util.WeakHashMap<>();
     private int z3PanelOpacity = 89;
     private final java.util.WeakHashMap<View, Integer> z3PlayAccent = new java.util.WeakHashMap<>();
     private final android.view.ViewTreeObserver.OnGlobalLayoutListener z3PanelLayoutListener = () -> {
@@ -554,9 +560,9 @@ public class LauncherActivity extends BaseActivity {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
         new androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle("UI Color")
-            .setSingleChoiceItems(new String[]{"Z3 Blue (fixed)", "Auto (blue default, custom wallpaper colors)", "Purple", "Green", "Rose"}, prefs.getInt("color_mode", 1), (dialog, which) -> {
+            .setSingleChoiceItems(new String[]{"Z3 Blue (fixed)", "Auto (follow wallpaper)", "Purple", "Green", "Rose"}, prefs.getInt("color_mode", 1), (dialog, which) -> {
                 prefs.edit().putInt("color_mode", which).apply();
-                refreshTopBarColor(true);
+                refreshTopBarColor();
                 dialog.dismiss();
             }).setNegativeButton(android.R.string.cancel, null).show();
     }
@@ -813,20 +819,44 @@ public class LauncherActivity extends BaseActivity {
         int fit = Math.max(0, Math.min(2, prefs.getInt("wallpaper_fit", 0)));
         binding.backgroundView.setScaleType(fit == 1 ? android.widget.ImageView.ScaleType.FIT_CENTER : fit == 2 ? android.widget.ImageView.ScaleType.FIT_XY : android.widget.ImageView.ScaleType.CENTER_CROP);
         binding.backgroundView.setAlpha(Math.max(0.2f, Math.min(1f, prefs.getInt("wallpaper_brightness", 100) / 100f)));
-        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, loaded -> refreshTopBarColor(loaded));
+        BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, loaded -> refreshTopBarColor());
     }
 
-    private void refreshTopBarColor(boolean loadFromBackground) {
-        int mode = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("color_mode", 1);
-        z3Accent = mode == 2 ? 0xFFBE9BFF : mode == 3 ? 0xFF79D8A9 : mode == 4 ? 0xFFFF9DB7 : 0xFF65B8FF;
-        if (mode == 1 && loadFromBackground && BackgroundManager.hasBackgroundImage(BackgroundType.MAIN_MENU)) {
-            Bitmap bitmap = ImageUtils.getBitmapFromImageView(binding.backgroundView);
-            if (bitmap != null) {
-                Palette palette = Palette.from(bitmap).maximumColorCount(12).generate();
-                z3Accent = palette.getLightVibrantColor(palette.getVibrantColor(z3Accent));
-            }
+    /** Sample the actual displayed image, including the packaged default or reset fallback.
+     * Draw at a bounded size, never alter the ImageView's drawable bounds permanently.
+     * Cache by drawable identity; changing theme mode or opacity does not re-read the file. */
+    private WallpaperColorPolicy.Theme wallpaperColors() {
+        android.graphics.drawable.Drawable drawable = binding.backgroundView.getDrawable();
+        if (drawable == null) return WallpaperColorPolicy.fixed(0xFF65B8FF);
+        if (z3SampledWallpaper.get() == drawable) return z3WallpaperColors;
+        Bitmap sample = null;
+        android.graphics.Rect original = new android.graphics.Rect(drawable.getBounds());
+        try {
+            final int size = 96;
+            sample = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            drawable.setBounds(0, 0, size, size);
+            drawable.draw(new android.graphics.Canvas(sample));
+            int[] pixels = new int[size * size];
+            sample.getPixels(pixels, 0, size, 0, 0, size, size);
+            z3WallpaperColors = WallpaperColorPolicy.fromPixels(pixels);
+        } catch (RuntimeException error) {
+            Logging.e("Z3Wallpaper", "Could not sample wallpaper colors", error);
+            z3WallpaperColors = WallpaperColorPolicy.fixed(0xFF65B8FF);
+        } finally {
+            drawable.setBounds(original);
+            if (sample != null) sample.recycle();
         }
-        z3PanelColor = androidx.core.graphics.ColorUtils.blendARGB(0xFF101722, z3Accent, 0.17f);
+        z3SampledWallpaper = new WeakReference<>(drawable);
+        return z3WallpaperColors;
+    }
+
+    private void refreshTopBarColor() {
+        if (binding == null || isDestroyed()) return;
+        int mode = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("color_mode", 1);
+        int fixed = mode == 2 ? 0xFFBE9BFF : mode == 3 ? 0xFF79D8A9 : mode == 4 ? 0xFFFF9DB7 : 0xFF65B8FF;
+        z3Colors = mode == 1 ? wallpaperColors() : WallpaperColorPolicy.fixed(fixed);
+        z3Accent = z3Colors.accent;
+        z3PanelColor = z3Colors.panel;
         binding.appTitleText.setTextColor(0xFFFFFFFF);
         updateZ3PageStyle(getCurrentFragment());
         for (int id : new int[]{R.id.download_button, R.id.setting_button, R.id.z3_header_home, R.id.z3_header_back}) {
@@ -895,6 +925,11 @@ public class LauncherActivity extends BaseActivity {
         if (bg == null) return;
         if (bg instanceof android.graphics.drawable.RippleDrawable) {
             android.graphics.drawable.RippleDrawable ripple = (android.graphics.drawable.RippleDrawable) bg;
+            Integer lastAccent = z3RippleAccent.get(ripple);
+            if (lastAccent == null || lastAccent != z3Accent) {
+                ripple.setColor(ColorStateList.valueOf((z3Accent & 0x00FFFFFF) | 0x40000000));
+                z3RippleAccent.put(ripple, z3Accent);
+            }
             for (int i = 0; i < ripple.getNumberOfLayers(); i++) {
                 if (ripple.getId(i) != android.R.id.mask) {
                     styleZ3PanelDrawable(ripple.getDrawable(i), opacity, group);
@@ -910,8 +945,28 @@ public class LauncherActivity extends BaseActivity {
         } else if (bg instanceof android.graphics.drawable.GradientDrawable) {
             android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) bg;
             ColorStateList fill = shape.getColor();
-            if (fill != null && android.graphics.Color.alpha(fill.getDefaultColor()) != 0) {
-                if (fill.getDefaultColor() != z3PanelColor) shape.setColor(z3PanelColor);
+            int originalFill = fill == null ? 0 : fill.getDefaultColor();
+            // Only replace the fixed Z3 hero gradient and Z3 card/frame borders.
+            // Do not recolor unrelated gradients or transparent containers.
+            Integer tonal = z3TonalShapes.get(shape);
+            if (tonal == null) {
+                int[] gradient = shape.getColors();
+                if (gradient != null && gradient.length == 2 && gradient[0] == 0xFF102B53 && gradient[1] == 0xFF080E1B) tonal = 2;
+                else if (originalFill == 0xFF111C2D || originalFill == 0x120A1324) tonal = 1;
+                else tonal = 0;
+                z3TonalShapes.put(shape, tonal);
+            }
+            if (tonal == 2) {
+                int[] colors = shape.getColors();
+                if (colors == null || colors[0] != z3Colors.active || colors[1] != z3Colors.panel)
+                    shape.setColors(new int[]{z3Colors.active, z3Colors.panel});
+            } else if (fill != null && android.graphics.Color.alpha(originalFill) != 0 && originalFill != z3PanelColor) {
+                shape.setColor(z3PanelColor);
+            }
+            // Apply the outline only when the theme changes; the next layout can be a no-op.
+            if (tonal > 0 && !java.util.Objects.equals(z3RippleAccent.get(shape), z3Accent)) {
+                shape.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)), z3Colors.outline);
+                z3RippleAccent.put(shape, z3Accent);
             }
             // Never replace a transparent fill or a real gradient with an opaque solid.
             if (shape.getAlpha() != opacity) shape.setAlpha(opacity);
@@ -929,16 +984,75 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
+    private boolean isZ3NavigationButton(int id) {
+        return id == R.id.z3_header_home || id == R.id.z3_header_back ||
+            id == R.id.z3_nav_home || id == R.id.z3_nav_versions || id == R.id.z3_nav_downloads ||
+            id == R.id.z3_nav_accounts || id == R.id.z3_nav_controls || id == R.id.z3_nav_smart ||
+            id == R.id.z3_nav_files || id == R.id.z3_nav_settings || id == R.id.z3_nav_about;
+    }
+
+    private android.graphics.drawable.GradientDrawable navigationHighlight() {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(z3Colors.active);
+        shape.setCornerRadius(10 * getResources().getDisplayMetrics().density);
+        shape.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)), z3Colors.outline);
+        return shape;
+    }
+
+    private void applyZ3ControlColors(View view) {
+        if (!(view instanceof android.widget.CompoundButton) && !(view instanceof android.widget.ProgressBar) &&
+            !(view instanceof com.google.android.material.tabs.TabLayout)) return;
+        if (java.util.Objects.equals(z3ControlAccent.get(view), z3Accent)) return;
+        ColorStateList accent = ColorStateList.valueOf(z3Accent);
+        ColorStateList state = new ColorStateList(
+            new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{android.R.attr.state_checked}, new int[]{}},
+            new int[]{0x6687919B, z3Accent, 0xFF87919B});
+        if (view instanceof android.widget.CompoundButton) {
+            ((android.widget.CompoundButton) view).setButtonTintList(state);
+            if (view instanceof android.widget.Switch) {
+                ((android.widget.Switch) view).setThumbTintList(state);
+                ((android.widget.Switch) view).setTrackTintList(state.withAlpha(100));
+            } else if (view instanceof androidx.appcompat.widget.SwitchCompat) {
+                ((androidx.appcompat.widget.SwitchCompat) view).setThumbTintList(state);
+                ((androidx.appcompat.widget.SwitchCompat) view).setTrackTintList(state.withAlpha(100));
+            }
+        }
+        if (view instanceof android.widget.ProgressBar) {
+            android.widget.ProgressBar progress = (android.widget.ProgressBar) view;
+            progress.setProgressTintList(accent);
+            progress.setIndeterminateTintList(accent);
+            if (view instanceof android.widget.SeekBar) ((android.widget.SeekBar) view).setThumbTintList(accent);
+        }
+        if (view instanceof com.google.android.material.tabs.TabLayout) {
+            com.google.android.material.tabs.TabLayout tabs = (com.google.android.material.tabs.TabLayout) view;
+            tabs.setSelectedTabIndicatorColor(z3Accent);
+            ColorStateList current = tabs.getTabTextColors();
+            if (current != null) tabs.setTabTextColors(current.getDefaultColor(), z3Accent);
+        }
+        z3ControlAccent.put(view, z3Accent);
+    }
+
     private void styleZ3Panels(View view, int opacity) {
         if (view == null || view.getVisibility() == View.GONE) return;
         android.graphics.drawable.Drawable bg = view.getBackground();
-        if (view.getId() == R.id.play_button) {
+        if (isZ3NavigationButton(view.getId())) {
+            if (!java.util.Objects.equals(z3NavAccent.get(view), z3Accent) || !(bg instanceof android.graphics.drawable.StateListDrawable)) {
+                android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+                states.addState(new int[]{android.R.attr.state_selected}, navigationHighlight());
+                states.addState(new int[]{android.R.attr.state_pressed}, navigationHighlight());
+                states.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                view.setBackground(states);
+                view.setBackgroundTintList(null);
+                z3NavAccent.put(view, z3Accent);
+                bg = states;
+            }
+            if (bg.getAlpha() != opacity) bg.setAlpha(opacity);
+        } else if (view.getId() == R.id.play_button) {
             Integer appliedAccent = z3PlayAccent.get(view);
             if (appliedAccent == null || appliedAccent != z3Accent || !(bg instanceof android.graphics.drawable.GradientDrawable)) {
                 android.graphics.drawable.GradientDrawable play = new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF168EEA, 0.65f),
-                        androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF174DCE, 0.85f)});
+                    new int[]{z3Colors.playStart, z3Colors.playEnd});
                 play.setCornerRadius(14 * getResources().getDisplayMetrics().density);
                 view.setBackgroundTintList(null);
                 view.setBackground(play);
@@ -949,11 +1063,7 @@ public class LauncherActivity extends BaseActivity {
         } else if (view.getId() != R.id.launcher_menu && bg != null) {
             styleZ3PanelDrawable(bg.mutate(), opacity, view instanceof android.view.ViewGroup);
         }
-        if (view instanceof android.widget.CompoundButton) {
-            android.widget.CompoundButton button = (android.widget.CompoundButton) view;
-            ColorStateList tint = button.getButtonTintList();
-            if (tint == null || tint.getDefaultColor() != z3Accent) button.setButtonTintList(ColorStateList.valueOf(z3Accent));
-        }
+        applyZ3ControlColors(view);
         if (view instanceof android.view.ViewGroup) {
             android.view.ViewGroup group = (android.view.ViewGroup)view;
             for (int n=0; n<group.getChildCount(); n++) styleZ3Panels(group.getChildAt(n), opacity);

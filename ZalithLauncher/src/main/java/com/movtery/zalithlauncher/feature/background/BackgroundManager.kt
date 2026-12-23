@@ -72,6 +72,8 @@ object BackgroundManager {
             .placeholder(fallbackDrawable)
             .error(fallbackDrawable)
             .override(width.coerceIn(1, 2560), height.coerceIn(1, 2560))
+        // Launcher theme samples the visible drawable with a software Canvas.
+        if (backgroundType == BackgroundType.MAIN_MENU) request.disallowHardwareConfig()
         when (backgroundView.scaleType) {
             ImageView.ScaleType.FIT_CENTER, ImageView.ScaleType.FIT_START, ImageView.ScaleType.FIT_END -> request.fitCenter()
             ImageView.ScaleType.FIT_XY -> request.dontTransform()

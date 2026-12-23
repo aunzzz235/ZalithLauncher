@@ -12,6 +12,8 @@ javac -d "$out" "$base/java/com/movtery/zalithlauncher/launch/GraphicsApiPolicy.
 java -cp "$out" GraphicsApiPolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/UiOpacityPolicy.java" tools/UiOpacityPolicyTest.java
 java -cp "$out" UiOpacityPolicyTest
+javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/WallpaperColorPolicy.java" tools/WallpaperColorPolicyTest.java
+java -cp "$out" WallpaperColorPolicyTest
 glfw="$base/jni/glfw"
 cc -std=gnu11 -O2 -pthread -Wall -Wextra -I"$glfw" "$glfw/event_wait.c" \
     "$glfw/tests/event_wait_test.c" -lm -o "$out/event_wait_test"

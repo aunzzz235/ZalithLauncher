@@ -1,0 +1,6 @@
+# Wallpaper-following launcher colors
+
+Settings > Launcher > UI Color > Auto (follow wallpaper) is enabled by default, while fixed blue, purple, green and rose remain available. Auto samples a bounded 96×96 bitmap of the displayed main-menu wallpaper (including packaged default/reset). Hue extraction chooses a dominant color, rejects nearly grayscale pixels, and assigns a neutral theme for monochrome images. Main panel, Play gradient, navigation selection/outline, Z3 card outlines, button/slider/progress/tab accents use related tones rather than fixed blue. Text/icon contrast and the independent 0–100% panel opacity setting are retained. Fixed modes keep their existing selection IDs.
+
+Host test: dominant hues including minority color, grayscale, transparent fallback, fixed accent, and opaque panel/Play contrast.
+Manual Android checks: import green/red/purple/monochrome wallpapers; compare the menu, Settings, Play, nav, sliders and switches; reset wallpaper; switch fixed modes and back to Auto; restart; test opacity while colors change. Transparent panels can reduce text contrast depending on the wallpaper, so use higher opacity if necessary. Minecraft rendering and game UI themes are not changed.
