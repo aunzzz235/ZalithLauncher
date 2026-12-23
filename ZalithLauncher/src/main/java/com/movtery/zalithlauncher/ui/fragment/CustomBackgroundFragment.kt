@@ -10,7 +10,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.DrawableImageViewTarget
 import com.getkeepsafe.taptargetview.TapTargetSequence
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
@@ -39,7 +38,7 @@ import com.movtery.zalithlauncher.utils.stringutils.StringUtils
 import net.kdt.pojavlaunch.Tools
 import org.greenrobot.eventbus.EventBus
 import java.io.File
-import java.util.EnumMap
+import java.util.UUID
 
 class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_background) {
     companion object {
@@ -47,7 +46,6 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
     }
 
     private lateinit var binding: FragmentCustomBackgroundBinding
-    private val backgroundMap: MutableMap<BackgroundType, String> = EnumMap(BackgroundType::class.java)
     private var openDocumentLauncher: ActivityResultLauncher<Array<String>>? = null
     private var backgroundType: BackgroundType = BackgroundType.MAIN_MENU
 
@@ -55,12 +53,33 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
         super.onCreate(savedInstanceState)
         openDocumentLauncher = registerForActivityResult<Array<String>, Uri>(ActivityResultContracts.OpenDocument()) { result: Uri? ->
             result?.let { uri ->
-                val dialog = ZHTools.showTaskRunningDialog(requireContext())
+                val host = activity ?: return@let
+                val appContext = host.applicationContext
+                val selectedType = backgroundType
+                val directory = backgroundPath()
+                val dialog = ZHTools.showTaskRunningDialog(host)
                 Task.runTask {
-                    FileTools.copyFileInBackground(requireActivity(), uri, binding.fileRecyclerView.fullPath.absolutePath)
-                }.ended(TaskExecutors.getAndroidUI()) {
-                    Toast.makeText(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
-                    binding.fileRecyclerView.listFileAt(backgroundPath())
+                    val name = FileTools.ensureValidFilename(Tools.getFileName(appContext, uri) ?: "wallpaper")
+                        .take(160).ifBlank { "wallpaper" }
+                    val target = File(directory, name).let {
+                        if (it.exists()) File(directory, "${UUID.randomUUID().toString().take(8)}-$name") else it
+                    }
+                    val temporary = File.createTempFile("import-", ".tmp", directory)
+                    try {
+                        FileTools.copyFileInBackground(appContext, uri, temporary)
+                        require(isImage(temporary)) { "Invalid or unsupported image" }
+                        check(temporary.renameTo(target)) { "Could not save imported image" }
+                        target
+                    } finally {
+                        temporary.delete()
+                    }
+                }.ended(TaskExecutors.getAndroidUI()) { imported ->
+                    if (imported != null && applyBackground(selectedType, imported.name)) {
+                        if (isAdded && view != null) {
+                            Toast.makeText(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                            binding.fileRecyclerView.listFileAt(backgroundPath())
+                        }
+                    }
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
                 }.finallyTask(TaskExecutors.getAndroidUI()) {
@@ -81,7 +100,6 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         initViews()
-        initBackgroundMap()
         bindTabs()
 
         binding.apply {
@@ -91,7 +109,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
 
                 setFileSelectedListener(object : FileSelectedListener() {
                     override fun onFileSelected(file: File?, path: String?) {
-                        val fileName = file!!.name
+                        val fileName = file?.name ?: return
 
                         val image = isImage(file)
                         val filesButton = FilesButton()
@@ -112,9 +130,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             },
                             backgroundPath(), file)
                         filesDialog.setMoreButtonClick {
-                            backgroundMap[backgroundType] = fileName
-                            BackgroundManager.saveProperties(backgroundMap)
-                            refreshBackground()
+                            if (!image || !applyBackground(backgroundType, fileName)) return@setMoreButtonClick
 
                             Toast.makeText(requireActivity(),
                                 StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
@@ -148,10 +164,9 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
 
             actionBar.apply {
                 pasteButton.setOnClickListener { _: View? ->
-                    backgroundMap[backgroundType] = NULL
-                    BackgroundManager.saveProperties(backgroundMap)
-                    Toast.makeText(requireActivity(), getString(R.string.custom_background_reset, currentStatusName), Toast.LENGTH_SHORT).show()
-                    refreshBackground()
+                    if (applyBackground(backgroundType, NULL)) {
+                        Toast.makeText(requireActivity(), getString(R.string.custom_background_reset, currentStatusName), Toast.LENGTH_SHORT).show()
+                    }
                 }
 
                 returnButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
@@ -183,24 +198,20 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
         }
     }
 
-    private fun initBackgroundMap() {
-        BackgroundManager.apply {
-            backgroundMap[BackgroundType.MAIN_MENU] = properties[BackgroundType.MAIN_MENU.name] as String? ?: NULL
-            backgroundMap[BackgroundType.CUSTOM_CONTROLS] = properties[BackgroundType.CUSTOM_CONTROLS.name] as String? ?: NULL
-            backgroundMap[BackgroundType.IN_GAME] = properties[BackgroundType.IN_GAME.name] as String? ?: NULL
-        }
-    }
-
     private fun backgroundPath(): File {
         val dirBackground = PathManager.DIR_BACKGROUND
         if (!dirBackground.exists()) mkdirs(dirBackground)
         return dirBackground
     }
 
-    private fun refreshBackground() {
-        if (backgroundType == BackgroundType.MAIN_MENU) EventBus.getDefault().post(
-            MainBackgroundChangeEvent())
-        refreshBackgroundPreview()
+    private fun applyBackground(type: BackgroundType, name: String): Boolean {
+        if (!BackgroundManager.setSelection(type, name)) {
+            context?.let { Toast.makeText(it, R.string.z3_wallpaper_save_failed, Toast.LENGTH_SHORT).show() }
+            return false
+        }
+        if (type == BackgroundType.MAIN_MENU) EventBus.getDefault().post(MainBackgroundChangeEvent())
+        if (isAdded && view != null) refreshBackgroundPreview()
+        return true
     }
 
     private val currentStatusName: String
@@ -222,17 +233,13 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
     }
 
     private fun refreshBackgroundPreview() {
-        binding.preview.let {
-            BackgroundManager.getBackgroundImage(backgroundType)?.apply {
-                Glide.with(requireActivity())
-                    .load(this)
-                    .fitCenter()
-                    .into(DrawableImageViewTarget(it))
-                return
-            }
+        binding.preview.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        BackgroundManager.setBackgroundImage(requireContext(), backgroundType, binding.preview)
+    }
 
-            it.setImageDrawable(null)
-        }
+    override fun onDestroyView() {
+        Glide.with(this).clear(binding.preview)
+        super.onDestroyView()
     }
 
     private fun initViews() {

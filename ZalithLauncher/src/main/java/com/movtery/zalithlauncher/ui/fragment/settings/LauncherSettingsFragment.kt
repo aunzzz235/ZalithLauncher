@@ -68,11 +68,10 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
                     (host as? LauncherActivity)?.refreshZ3Wallpaper()
                 }.setNeutralButton("Reset") { _, _ ->
                     val manager = com.movtery.zalithlauncher.feature.background.BackgroundManager
-                    val map = com.movtery.zalithlauncher.feature.background.BackgroundType.entries.associateWith { type -> manager.properties.getProperty(type.name, manager.NULL) }.toMutableMap()
-                    map[com.movtery.zalithlauncher.feature.background.BackgroundType.MAIN_MENU] = manager.NULL
-                    manager.saveProperties(map)
-                    prefs.edit().remove("wallpaper_fit").remove("wallpaper_brightness").apply()
-                    (host as? LauncherActivity)?.refreshZ3Wallpaper()
+                    if (manager.setSelection(com.movtery.zalithlauncher.feature.background.BackgroundType.MAIN_MENU, manager.NULL)) {
+                        prefs.edit().remove("wallpaper_fit").remove("wallpaper_brightness").apply()
+                        (host as? LauncherActivity)?.refreshZ3Wallpaper()
+                    } else android.widget.Toast.makeText(host, R.string.z3_wallpaper_save_failed, android.widget.Toast.LENGTH_SHORT).show()
                 }.setNegativeButton(android.R.string.cancel, null).show()
         }
         binding.z3Orientation.setOnClickListener {
@@ -151,7 +150,10 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             context,
             binding.customBackgroundLayout
         ) {
-            parentFragment?.apply {
+            // Android can restore the pager fragment with its no-arg constructor.
+            val settingsPage = parentFragment?.takeIf { it.isAdded }
+                ?: requireActivity().supportFragmentManager.findFragmentById(R.id.container_fragment) as? FragmentWithAnim
+            settingsPage?.apply {
                 ZHTools.swapFragmentWithAnim(
                     this,
                     CustomBackgroundFragment::class.java,

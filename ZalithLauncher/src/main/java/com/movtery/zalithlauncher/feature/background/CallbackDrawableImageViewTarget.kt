@@ -3,20 +3,21 @@ package com.movtery.zalithlauncher.feature.background
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import com.bumptech.glide.request.target.DrawableImageViewTarget
+import com.bumptech.glide.request.transition.Transition
 
-/**
- * 对DrawableImageViewTarget类的加载回调
- */
+/** Glide calls these on the UI thread. Never post a delayed drawable update after a reset. */
 class CallbackDrawableImageViewTarget(
-    private val imageView: ImageView,
+    imageView: ImageView,
     private val callback: Callback?
 ) : DrawableImageViewTarget(imageView) {
-    override fun setResource(resource: Drawable?) {
-        imageView.post {
-            super.setResource(resource)
-            val isLoaded = resource != null
-            callback?.callback(isLoaded)
-        }
+    override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
+        super.onResourceReady(resource, transition)
+        callback?.callback(true)
+    }
+
+    override fun onLoadFailed(errorDrawable: Drawable?) {
+        super.onLoadFailed(errorDrawable)
+        callback?.callback(false)
     }
 
     fun interface Callback {

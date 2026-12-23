@@ -130,7 +130,7 @@ public class LauncherActivity extends BaseActivity {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if (binding != null && f == getCurrentFragment()) updateZ3PageStyle(f);
-            if (binding != null && f.getView() != null && !(f instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) styleZ3Panels(f.getView(), Math.round(AllSettings.getPageOpacity().getValue() * 2.55f));
+            if (binding != null && f.getView() != null && !(getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) styleZ3Panels(f.getView(), z3PanelOpacity);
             if (mSettingsButtonWrapper == null) return;
             mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
         }
@@ -150,15 +150,24 @@ public class LauncherActivity extends BaseActivity {
     private String[] z3ExportParts;
     private int z3Accent = 0xFF65B8FF;
     private int z3PanelColor = 0xFF182332;
+    private int z3PanelOpacity = 89;
+    private final java.util.WeakHashMap<View, Integer> z3PlayAccent = new java.util.WeakHashMap<>();
+    private final android.view.ViewTreeObserver.OnGlobalLayoutListener z3PanelLayoutListener = () -> {
+        if (binding != null && !(getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) {
+            styleZ3Panels(binding.containerFragment, z3PanelOpacity);
+            styleZ3Panels(findViewById(R.id.z3_nav), z3PanelOpacity);
+            styleZ3Panels(findViewById(R.id.z3_toggle_sidebar), z3PanelOpacity);
+        }
+    };
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
 
-    @Subscribe()
+    @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(PageOpacityChangeEvent event) {
         setPageOpacity(event.getProgress());
     }
 
-    @Subscribe()
+    @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(MainBackgroundChangeEvent event) {
         refreshBackground();
         setPageOpacity(AllSettings.getPageOpacity().getValue());
@@ -380,12 +389,14 @@ public class LauncherActivity extends BaseActivity {
             z3.edit().putInt("orientation", 1).putBoolean("landscape_v5_initialized", true).apply();
         }
         if (!z3.getBoolean("z3_clean_v29_initialized", false)) {
-            if (AllSettings.getPageOpacity().getValue() == 100 || AllSettings.getPageOpacity().getValue() == 45) AllSettings.getPageOpacity().put(35).save();
-            z3.edit().putInt("wallpaper_fit", 0).putInt("wallpaper_brightness", 100)
-                .putInt("color_mode", 1).putBoolean("z3_clean_v29_initialized", true).apply();
+            // Never overwrite a wallpaper/opacity setting selected before an update.
+            android.content.SharedPreferences.Editor editor = z3.edit();
+            if (!z3.contains("wallpaper_fit")) editor.putInt("wallpaper_fit", 0);
+            if (!z3.contains("wallpaper_brightness")) editor.putInt("wallpaper_brightness", 100);
+            if (!z3.contains("color_mode")) editor.putInt("color_mode", 1);
+            editor.putBoolean("z3_clean_v29_initialized", true).apply();
         }
         if (!z3.getBoolean("z3_glass_v30_initialized", false)) {
-            if (AllSettings.getPageOpacity().getValue() == 100 || AllSettings.getPageOpacity().getValue() == 45) AllSettings.getPageOpacity().put(35).save();
             z3.edit().putBoolean("z3_glass_v30_initialized", true).apply();
         }
         applyZ3Orientation();
@@ -420,6 +431,7 @@ public class LauncherActivity extends BaseActivity {
         });
         processFragment();
         processViews();
+        binding.containerFragment.getViewTreeObserver().addOnGlobalLayoutListener(z3PanelLayoutListener);
 
         mRequestNotificationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
@@ -697,6 +709,9 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (binding != null && binding.containerFragment.getViewTreeObserver().isAlive()) {
+            binding.containerFragment.getViewTreeObserver().removeOnGlobalLayoutListener(z3PanelLayoutListener);
+        }
         super.onDestroy();
         binding.progressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(binding.progressLayout);
@@ -793,8 +808,9 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void refreshBackground() {
+        if (binding == null || isDestroyed()) return;
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
-        int fit = BackgroundManager.hasBackgroundImage(BackgroundType.MAIN_MENU) ? prefs.getInt("wallpaper_fit", 0) : 0;
+        int fit = Math.max(0, Math.min(2, prefs.getInt("wallpaper_fit", 0)));
         binding.backgroundView.setScaleType(fit == 1 ? android.widget.ImageView.ScaleType.FIT_CENTER : fit == 2 ? android.widget.ImageView.ScaleType.FIT_XY : android.widget.ImageView.ScaleType.CENTER_CROP);
         binding.backgroundView.setAlpha(Math.max(0.2f, Math.min(1f, prefs.getInt("wallpaper_brightness", 100) / 100f)));
         BackgroundManager.setBackgroundImage(this, BackgroundType.MAIN_MENU, binding.backgroundView, loaded -> refreshTopBarColor(loaded));
@@ -873,35 +889,70 @@ public class LauncherActivity extends BaseActivity {
         mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
-    private void styleZ3Panels(View view, int opacity) {
-        if (view == null) return;
-        android.graphics.drawable.Drawable bg = view.getBackground();
-        if (view.getId() == R.id.play_button) {
-            android.graphics.drawable.GradientDrawable play = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF168EEA, 0.65f),
-                    androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF174DCE, 0.85f)});
-            play.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-            play.setAlpha(Math.max(180, opacity));
-            view.setBackgroundTintList(null);
-            view.setBackground(play);
-        } else if (view.getId() != R.id.launcher_menu && bg != null) {
-            if (bg instanceof android.graphics.drawable.GradientDrawable) {
-                android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) bg.mutate();
-                shape.setColor(z3PanelColor);
-                shape.setAlpha(opacity);
-            } else if (bg instanceof android.graphics.drawable.StateListDrawable) {
-                bg.mutate().setAlpha(opacity);
-            } else if (view instanceof android.view.ViewGroup && bg instanceof android.graphics.drawable.ColorDrawable) {
-                android.graphics.drawable.ColorDrawable color = (android.graphics.drawable.ColorDrawable) bg.mutate();
-                if (android.graphics.Color.alpha(color.getColor()) > 0) {
-                    color.setColor(z3PanelColor);
-                    color.setAlpha(opacity);
+    // Apply only drawable alpha, not View alpha: like Zalith 1's live slider,
+    // but keep Z3 labels and icons readable. Handle ripple and wrapper contents too.
+    private void styleZ3PanelDrawable(android.graphics.drawable.Drawable bg, int opacity, boolean group) {
+        if (bg == null) return;
+        if (bg instanceof android.graphics.drawable.RippleDrawable) {
+            android.graphics.drawable.RippleDrawable ripple = (android.graphics.drawable.RippleDrawable) bg;
+            for (int i = 0; i < ripple.getNumberOfLayers(); i++) {
+                if (ripple.getId(i) != android.R.id.mask) {
+                    styleZ3PanelDrawable(ripple.getDrawable(i), opacity, group);
                 }
             }
+        } else if (bg instanceof android.graphics.drawable.InsetDrawable) {
+            styleZ3PanelDrawable(((android.graphics.drawable.InsetDrawable) bg).getDrawable(), opacity, group);
+        } else if (bg instanceof android.graphics.drawable.LayerDrawable) {
+            android.graphics.drawable.LayerDrawable layers = (android.graphics.drawable.LayerDrawable) bg;
+            for (int i = 0; i < layers.getNumberOfLayers(); i++) {
+                if (layers.getId(i) != android.R.id.mask) styleZ3PanelDrawable(layers.getDrawable(i), opacity, group);
+            }
+        } else if (bg instanceof android.graphics.drawable.GradientDrawable) {
+            android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) bg;
+            ColorStateList fill = shape.getColor();
+            if (fill != null && android.graphics.Color.alpha(fill.getDefaultColor()) != 0) {
+                if (fill.getDefaultColor() != z3PanelColor) shape.setColor(z3PanelColor);
+            }
+            // Never replace a transparent fill or a real gradient with an opaque solid.
+            if (shape.getAlpha() != opacity) shape.setAlpha(opacity);
+        } else if (bg instanceof android.graphics.drawable.ColorDrawable && group) {
+            android.graphics.drawable.ColorDrawable color = (android.graphics.drawable.ColorDrawable) bg;
+            // RGB remains nonzero even after setAlpha(0); restore on the next slider move.
+            if (color.getColor() != android.graphics.Color.TRANSPARENT) {
+                int expected = (z3PanelColor & 0x00FFFFFF) | (opacity << 24);
+                if (color.getColor() == expected) return;
+                color.setColor(z3PanelColor);
+                color.setAlpha(opacity);
+            }
+        } else if (bg instanceof android.graphics.drawable.StateListDrawable) {
+            if (bg.getAlpha() != opacity) bg.setAlpha(opacity);
+        }
+    }
+
+    private void styleZ3Panels(View view, int opacity) {
+        if (view == null || view.getVisibility() == View.GONE) return;
+        android.graphics.drawable.Drawable bg = view.getBackground();
+        if (view.getId() == R.id.play_button) {
+            Integer appliedAccent = z3PlayAccent.get(view);
+            if (appliedAccent == null || appliedAccent != z3Accent || !(bg instanceof android.graphics.drawable.GradientDrawable)) {
+                android.graphics.drawable.GradientDrawable play = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF168EEA, 0.65f),
+                        androidx.core.graphics.ColorUtils.blendARGB(z3Accent, 0xFF174DCE, 0.85f)});
+                play.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+                view.setBackgroundTintList(null);
+                view.setBackground(play);
+                z3PlayAccent.put(view, z3Accent);
+                bg = play;
+            }
+            if (bg.getAlpha() != opacity) bg.setAlpha(opacity);
+        } else if (view.getId() != R.id.launcher_menu && bg != null) {
+            styleZ3PanelDrawable(bg.mutate(), opacity, view instanceof android.view.ViewGroup);
         }
         if (view instanceof android.widget.CompoundButton) {
-            ((android.widget.CompoundButton)view).setButtonTintList(ColorStateList.valueOf(z3Accent));
+            android.widget.CompoundButton button = (android.widget.CompoundButton) view;
+            ColorStateList tint = button.getButtonTintList();
+            if (tint == null || tint.getDefaultColor() != z3Accent) button.setButtonTintList(ColorStateList.valueOf(z3Accent));
         }
         if (view instanceof android.view.ViewGroup) {
             android.view.ViewGroup group = (android.view.ViewGroup)view;
@@ -912,14 +963,13 @@ public class LauncherActivity extends BaseActivity {
     private void setPageOpacity(int pageOpacity) {
         if (binding == null) return;
         binding.containerFragment.setAlpha(1f);
-        binding.containerFragment.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         binding.topLayout.setAlpha(1f);
-        binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        int opacity = Math.max(0, Math.min(255, Math.round(pageOpacity * 2.55f)));
+        z3PanelOpacity = com.movtery.zalithlauncher.ui.UiOpacityPolicy.alpha(pageOpacity);
         if (!(getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) {
-            styleZ3Panels(binding.containerFragment, opacity);
-            styleZ3Panels(findViewById(R.id.z3_nav), opacity);
-            styleZ3Panels(findViewById(R.id.z3_toggle_sidebar), opacity);
+            styleZ3Panels(binding.containerFragment, z3PanelOpacity);
+            styleZ3Panels(binding.topLayout, z3PanelOpacity);
+            styleZ3Panels(findViewById(R.id.z3_nav), z3PanelOpacity);
+            styleZ3Panels(findViewById(R.id.z3_toggle_sidebar), z3PanelOpacity);
         }
     }
 }

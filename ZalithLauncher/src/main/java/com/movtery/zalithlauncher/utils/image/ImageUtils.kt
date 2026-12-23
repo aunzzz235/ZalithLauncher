@@ -25,7 +25,7 @@ class ImageUtils {
                     val options = BitmapFactory.Options()
                     options.inJustDecodeBounds = true
                     BitmapFactory.decodeFile(path, options)
-                    return options.outWidth != -1 || options.outHeight != -1
+                    return options.outWidth > 0 && options.outHeight > 0
                 }
             }
             return false

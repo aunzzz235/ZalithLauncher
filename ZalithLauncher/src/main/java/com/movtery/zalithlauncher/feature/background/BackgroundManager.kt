@@ -1,9 +1,12 @@
 package com.movtery.zalithlauncher.feature.background
 
 import android.content.Context
+import android.os.Looper
+import android.util.AtomicFile
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
+import com.bumptech.glide.signature.ObjectKey
 import com.movtery.zalithlauncher.InfoDistributor
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.log.Logging
@@ -12,8 +15,7 @@ import com.movtery.zalithlauncher.utils.file.FileTools.Companion.mkdirs
 import com.movtery.zalithlauncher.utils.image.ImageUtils.Companion.isImage
 import net.kdt.pojavlaunch.Tools
 import java.io.File
-import java.io.FileReader
-import java.io.FileWriter
+import java.io.FileNotFoundException
 import java.util.Properties
 
 object BackgroundManager {
@@ -30,26 +32,16 @@ object BackgroundManager {
         }
 
     val properties: Properties
-        get() {
-            FILE_BACKGROUND_PROPERTIES.apply {
-                if (!exists()) {
-                    return@apply
-                }
-
-                val properties = Properties()
-                runCatching {
-                    FileReader(this).use { fileReader ->
-                        properties.load(fileReader)
-                    }
-                }.getOrElse { e ->
-                    Logging.e("BackgroundManager", Tools.printToString(e))
-                    return@apply
-                }
-
-                return properties
+        @Synchronized get() {
+            val result = defaultProperties
+            try {
+                AtomicFile(FILE_BACKGROUND_PROPERTIES).openRead().bufferedReader(Charsets.UTF_8).use { result.load(it) }
+            } catch (_: FileNotFoundException) {
+                // First launch: keep the default selections.
+            } catch (e: Exception) {
+                Logging.e("BackgroundManager", "Could not read background settings", e)
             }
-
-            return defaultProperties
+            return result
         }
 
     @JvmStatic
@@ -59,12 +51,14 @@ object BackgroundManager {
         backgroundView: ImageView,
         callback: CallbackDrawableImageViewTarget.Callback? = null
     ) {
-        // A packaged raster wallpaper, when supplied by the owner, replaces the lightweight fallback.
-        val artwork = context.resources.getIdentifier("z3_wallpaper_art", "drawable", context.packageName)
-        val fallback = if (backgroundType == BackgroundType.MAIN_MENU) {
-            if (artwork != 0) artwork else R.drawable.z3_wallpaper
-        } else R.color.background_app
-        backgroundView.setImageDrawable(ContextCompat.getDrawable(context, fallback))
+        // Keep Zalith 1's custom-image priority and center crop. Cancel the prior
+        // request BEFORE setting the fallback so a reset cannot be undone by Glide.
+        val requests = Glide.with(context)
+        requests.clear(backgroundView)
+        val fallback = if (backgroundType == BackgroundType.MAIN_MENU) R.drawable.z3_wallpaper_art
+            else R.color.background_app
+        val fallbackDrawable = ContextCompat.getDrawable(context, fallback)
+        backgroundView.setImageDrawable(fallbackDrawable)
 
         val backgroundImage = getBackgroundImage(backgroundType) ?: run {
             callback?.callback(false)
@@ -73,64 +67,72 @@ object BackgroundManager {
 
         val width = backgroundView.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
         val height = backgroundView.height.takeIf { it > 0 } ?: context.resources.displayMetrics.heightPixels
-        Glide.with(context).load(backgroundImage)
+        val request = requests.load(backgroundImage)
+            .signature(ObjectKey("${backgroundImage.lastModified()}:${backgroundImage.length()}"))
+            .placeholder(fallbackDrawable)
+            .error(fallbackDrawable)
             .override(width.coerceIn(1, 2560), height.coerceIn(1, 2560))
-            .dontTransform()
-            .into(CallbackDrawableImageViewTarget(backgroundView, callback))
+        when (backgroundView.scaleType) {
+            ImageView.ScaleType.FIT_CENTER, ImageView.ScaleType.FIT_START, ImageView.ScaleType.FIT_END -> request.fitCenter()
+            ImageView.ScaleType.FIT_XY -> request.dontTransform()
+            else -> request.centerCrop()
+        }.into(CallbackDrawableImageViewTarget(backgroundView, callback))
     }
 
     @JvmStatic
-    fun clearBackgroundImage(
-        backgroundView: ImageView
-    ) {
-        backgroundView.background = null
-        backgroundView.setImageDrawable(null)
+    fun clearBackgroundImage(backgroundView: ImageView) {
+        val clear = Runnable {
+            Glide.with(backgroundView).clear(backgroundView)
+            backgroundView.background = null
+            backgroundView.setImageDrawable(null)
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) clear.run()
+        else backgroundView.post(clear)
     }
 
     @JvmStatic
-    fun hasBackgroundImage(backgroundType: BackgroundType): Boolean {
-        val pngName = properties[backgroundType.name] as String?
-        return pngName != null && pngName != NULL
-    }
+    fun hasBackgroundImage(backgroundType: BackgroundType): Boolean = getBackgroundImage(backgroundType) != null
 
     fun getBackgroundImage(backgroundType: BackgroundType): File? {
-        if (!hasBackgroundImage(backgroundType)) return null
-
-        val pngName = properties[backgroundType.name] as String
-
-        val backgroundImage = File(PathManager.DIR_BACKGROUND, pngName)
-        if (!backgroundImage.exists() || !isImage(backgroundImage)) return null
-        return backgroundImage
+        val name = properties.getProperty(backgroundType.name) ?: return null
+        if (name == NULL || name.isBlank() || name != File(name).name) return null
+        val image = File(PathManager.DIR_BACKGROUND, name)
+        return image.takeIf { it.isFile && isImage(it) }
     }
 
-    private fun saveProperties(properties: Properties) {
-        PathManager.DIR_BACKGROUND.apply {
-            if (!exists()) mkdirs(this)
+    @Synchronized
+    private fun saveProperties(properties: Properties): Boolean {
+        PathManager.DIR_BACKGROUND.apply { if (!exists()) mkdirs(this) }
+        FILE_BACKGROUND_PROPERTIES.parentFile?.mkdirs()
+        val atomic = AtomicFile(FILE_BACKGROUND_PROPERTIES)
+        return try {
+            val stream = atomic.startWrite()
+            try {
+                properties.store(stream, "${InfoDistributor.APP_NAME} Background Properties File")
+                atomic.finishWrite(stream)
+            } catch (e: Exception) {
+                atomic.failWrite(stream)
+                throw e
+            }
+            true
+        } catch (e: Exception) {
+            Logging.e("BackgroundManager", "Could not save background settings", e)
+            false
         }
-
-        runCatching {
-            properties.store(
-                FileWriter(FILE_BACKGROUND_PROPERTIES),
-                "${InfoDistributor.APP_NAME} Background Properties File"
-            )
-        }.getOrElse { e -> Logging.e("saveProperties", Tools.printToString(e)) }
     }
 
-    fun saveProperties(map: Map<BackgroundType, String>) {
-        val properties = Properties()
-        properties.setProperty(
-            BackgroundType.MAIN_MENU.name,
-            map[BackgroundType.MAIN_MENU] ?: NULL
-        )
-        properties.setProperty(
-            BackgroundType.CUSTOM_CONTROLS.name,
-            map[BackgroundType.CUSTOM_CONTROLS] ?: NULL
-        )
-        properties.setProperty(
-            BackgroundType.IN_GAME.name,
-            map[BackgroundType.IN_GAME] ?: NULL
-        )
+    /** Update one tab without discarding the selections from the other tabs. */
+    @Synchronized
+    fun setSelection(type: BackgroundType, name: String): Boolean {
+        val current = properties
+        current.setProperty(type.name, name)
+        return saveProperties(current)
+    }
 
-        saveProperties(properties)
+    @Synchronized
+    fun saveProperties(map: Map<BackgroundType, String>) : Boolean {
+        val current = properties
+        map.forEach { (type, name) -> current.setProperty(type.name, name) }
+        return saveProperties(current)
     }
 }

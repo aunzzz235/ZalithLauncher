@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.setting
 
 import androidx.annotation.CheckResult
+import android.util.AtomicFile
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -9,8 +10,8 @@ import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.setting.unit.AbstractSettingUnit
 import com.movtery.zalithlauncher.utils.path.PathManager
 import net.kdt.pojavlaunch.Tools
-import org.apache.commons.io.FileUtils
 import org.greenrobot.eventbus.EventBus
+import java.io.FileNotFoundException
 import java.lang.reflect.Type
 import java.util.concurrent.ConcurrentHashMap
 
@@ -19,28 +20,25 @@ class Settings {
         private val GSON: Gson = GsonBuilder().disableHtmlEscaping().create()
 
         private val settingsLock = Any()
-        private var settingsMap = ConcurrentHashMap<String, SettingAttribute>()
+        @Volatile private var settingsMap = ConcurrentHashMap<String, SettingAttribute>()
 
         private fun refreshSettingsMap(): Map<String, SettingAttribute> {
-            return PathManager.FILE_SETTINGS.takeIf { it.exists() }?.let { file ->
-                try {
-                    val jsonString = Tools.read(file)
-                    val listType: Type = object : TypeToken<List<SettingAttribute>>() {}.type
-                    GSON.fromJson<List<SettingAttribute>>(jsonString, listType)
-                        .associateBy { it.key }
-                } catch (e: Exception) {
-                    Logging.e("Settings", "Failed to refresh settings: ${Tools.printToString(e)}")
-                    emptyMap()
-                }
-            } ?: emptyMap()
+            return try {
+                val jsonString = AtomicFile(PathManager.FILE_SETTINGS).openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val listType: Type = object : TypeToken<List<SettingAttribute>>() {}.type
+                GSON.fromJson<List<SettingAttribute>>(jsonString, listType)?.associateBy { it.key } ?: emptyMap()
+            } catch (_: FileNotFoundException) {
+                emptyMap()
+            } catch (e: Exception) {
+                Logging.e("Settings", "Failed to refresh settings: ${Tools.printToString(e)}")
+                settingsMap
+            }
         }
 
-        /**
-         * 刷新启动器的所有设置项
-         */
-        @Synchronized
         fun refreshSettings() {
-            settingsMap = ConcurrentHashMap(refreshSettingsMap())
+            synchronized(settingsLock) {
+                settingsMap = ConcurrentHashMap(refreshSettingsMap())
+            }
         }
     }
 
@@ -91,28 +89,30 @@ class Settings {
             }
 
             fun save() {
-                val settingsFile = PathManager.FILE_SETTINGS
-                val newSettings = ConcurrentHashMap(settingsMap)
-
-                valueMap.forEach { (key, value) ->
-                    newSettings[key] = SettingAttribute(key, value.toString())
-                }
-
-                synchronized(settingsLock) {
+                val saved = synchronized(settingsLock) {
+                    // Snapshot inside the lock: adjacent slider/setting saves cannot lose changes.
+                    val newSettings = ConcurrentHashMap(settingsMap)
+                    valueMap.forEach { (key, value) ->
+                        newSettings[key] = SettingAttribute(key, value.toString())
+                    }
                     runCatching {
-                        if (!settingsFile.exists() && !settingsFile.createNewFile()) {
-                            throw IllegalStateException("Failed to create settings file")
+                        val settingsFile = PathManager.FILE_SETTINGS
+                        settingsFile.parentFile?.mkdirs()
+                        val atomic = AtomicFile(settingsFile)
+                        val stream = atomic.startWrite()
+                        try {
+                            stream.write(GSON.toJson(newSettings.values.toList()).toByteArray(Charsets.UTF_8))
+                            atomic.finishWrite(stream)
+                        } catch (e: Exception) {
+                            atomic.failWrite(stream)
+                            throw e
                         }
-
-                        val settingsList = newSettings.values.toList()
-                        val json = GSON.toJson(settingsList)
-                        FileUtils.write(settingsFile, json, Charsets.UTF_8)
-                        refreshSettings()
-                        EventBus.getDefault().post(SettingsChangeEvent())
+                        settingsMap = newSettings
                     }.onFailure { e ->
                         Logging.e("SettingBuilder", "Save failed!", e)
-                    }
+                    }.isSuccess
                 }
+                if (saved) EventBus.getDefault().post(SettingsChangeEvent())
             }
         }
     }

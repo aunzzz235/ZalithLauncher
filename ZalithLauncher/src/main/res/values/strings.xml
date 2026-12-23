@@ -731,4 +731,5 @@
     <string name="z3_wallpaper_options">Wallpaper · Fit, brightness and reset</string>
     <string name="z3_go_home">Return to Home</string>
     <string name="z3_go_back">Go back</string>
+    <string name="z3_wallpaper_save_failed">Could not save wallpaper settings. Please check storage space.</string>
 </resources>
