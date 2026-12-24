@@ -733,7 +733,7 @@
     <string name="z3_go_back">Go back</string>
     <string name="z3_wallpaper_save_failed">Could not save wallpaper settings. Please check storage space.</string>
     <string name="z3_ui_opacity">UI Opacity</string>
-    <string name="z3_ui_opacity_desc">Default 80%. Move left for more transparent panels; text and icons stay visible.</string>
+    <string name="z3_ui_opacity_desc">Default 80%. Adjust the glass effect; lower values show more of the wallpaper. Text and icons stay visible.</string>
     <string name="z3_ui_opacity_reset">Reset to 80%</string>
     <string name="z3_settings_access">Settings (hold for UI Opacity)</string>
 </resources>
