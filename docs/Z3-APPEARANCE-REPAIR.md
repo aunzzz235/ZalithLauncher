@@ -1,0 +1,6 @@
+# Appearance repair
+
+- Default opacity 80%, range 0–100%, with a single migration of the obsolete 35% default; other saved values are retained. A full-height slider is the first row of Settings > Launcher > Personalization, and holding the settings gear opens a live preview with Reset to 80% and Cancel.
+- Light mode uses bright wallpaper-toned surfaces with dark content; Dark uses dark surfaces with light content. The settings theme selection applies AppCompat night mode immediately; System explicitly follows system. Palette hue stays tied to the current wallpaper. Rail icons, toggle, chevrons, header, card borders and sliders use the same theme.
+- Home account and version cards wrap content and give text and avatar more vertical padding; Play and manager buttons have larger minimum height, separate margins, and portrait also uses a bounded account card. Rail has larger touch targets, constrained height and consistent gutter.
+- Host tests check the default/migration, opacity mapping, both light and dark tonal contrast, and wallpaper palette. Device checks: signed update over build 41; verify 80% default, 0/40/80/100 then restart, quick dialog OK/reset/cancel, dark/light/system, multiple backgrounds, sidebar, long account/version text in portrait and landscape, large Android font size. No renderer/game data/signing changes.

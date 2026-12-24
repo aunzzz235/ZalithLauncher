@@ -86,16 +86,8 @@ public class PojavApplication extends Application {
 
 		//设置主题
 		String launcherTheme = AllSettings.getLauncherTheme().getValue();
-		if (!Objects.equals(launcherTheme, "system")) {
-			switch (launcherTheme) {
-				case "light" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-					break;
-				case "dark" :
-					AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-					break;
-			}
-		}
+		AppCompatDelegate.setDefaultNightMode("light".equals(launcherTheme) ? AppCompatDelegate.MODE_NIGHT_NO
+				: "dark".equals(launcherTheme) ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
 	}
 
 	@Override

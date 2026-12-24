@@ -14,8 +14,10 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/top_layout"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:background="@android:color/transparent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/z3_glass"
         app:layout_constraintTop_toTopOf="parent">
 
         
@@ -74,6 +76,7 @@
 
         <ImageButton
             android:id="@+id/setting_button"
+            android:contentDescription="@string/z3_settings_access"
             android:visibility="visible"
             android:layout_width="44dp"
             android:layout_height="0dp"
@@ -88,23 +91,23 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <ScrollView android:id="@+id/z3_nav" android:layout_width="38dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:background="@drawable/z3_rail" android:scrollbars="none" android:fadeScrollbars="true" app:layout_constraintStart_toStartOf="parent" app:layout_constraintBottom_toTopOf="@id/z3_toggle_sidebar"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="2dp"><ImageButton android:id="@+id/z3_nav_home" android:visibility="gone" android:layout_width="match_parent" android:layout_height="28dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_home" android:contentDescription="Home" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_versions" android:layout_width="match_parent" android:layout_height="30dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Import Modpack" android:background="@drawable/z3_nav_state" android:focusable="true"/>
-<ImageButton android:id="@+id/z3_nav_downloads" android:visibility="gone" android:layout_width="match_parent" android:layout_height="28dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Downloads" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_accounts" android:layout_width="match_parent" android:layout_height="30dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_export" android:contentDescription="Export Modpack" android:background="@drawable/z3_nav_state" android:focusable="true"/>
-<ImageButton android:id="@+id/z3_nav_controls" android:layout_width="match_parent" android:layout_height="30dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_controls" android:contentDescription="Control Management" android:background="@drawable/z3_nav_state" android:focusable="true"/>
-<ImageButton android:id="@+id/z3_nav_smart" android:visibility="gone" android:layout_width="match_parent" android:layout_height="28dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_smart" android:contentDescription="Smart Tools" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_files" android:layout_width="match_parent" android:layout_height="30dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_files" android:contentDescription="File Manager" android:background="@drawable/z3_nav_state" android:focusable="true"/>
-<ImageButton android:id="@+id/z3_nav_settings" android:visibility="gone" android:layout_width="match_parent" android:layout_height="28dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_settings" android:contentDescription="Settings" android:background="@drawable/z3_nav_state"/>
-<ImageButton android:id="@+id/z3_nav_about" android:visibility="gone" android:layout_width="match_parent" android:layout_height="28dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_about" android:contentDescription="About" android:background="@drawable/z3_nav_state"/></LinearLayout></ScrollView>
-    <ImageButton android:id="@+id/z3_toggle_sidebar" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="4dp" android:padding="6dp" android:background="@drawable/z3_glass" android:src="@drawable/z3_ic_toggle" android:contentDescription="@string/z3_toggle_sidebar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintBottom_toTopOf="@id/progress_layout"/>
+    <ScrollView android:id="@+id/z3_nav" android:layout_width="44dp" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:background="@drawable/z3_rail" android:scrollbars="none" android:fadeScrollbars="true" app:layout_constraintStart_toStartOf="parent" app:layout_constraintBottom_toTopOf="@id/z3_toggle_sidebar" app:layout_constraintTop_toBottomOf="@id/top_layout" app:layout_constraintVertical_bias="1" app:layout_constrainedHeight="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="2dp"><ImageButton android:id="@+id/z3_nav_home" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_home" android:contentDescription="Home" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_versions" android:layout_width="match_parent" android:layout_height="36dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Import Modpack" android:background="@drawable/z3_nav_state" android:focusable="true"/>
+<ImageButton android:id="@+id/z3_nav_downloads" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_downloads" android:contentDescription="Downloads" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_accounts" android:layout_width="match_parent" android:layout_height="36dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_export" android:contentDescription="Export Modpack" android:background="@drawable/z3_nav_state" android:focusable="true"/>
+<ImageButton android:id="@+id/z3_nav_controls" android:layout_width="match_parent" android:layout_height="36dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_controls" android:contentDescription="Control Management" android:background="@drawable/z3_nav_state" android:focusable="true"/>
+<ImageButton android:id="@+id/z3_nav_smart" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_smart" android:contentDescription="Smart Tools" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_files" android:layout_width="match_parent" android:layout_height="36dp" android:padding="3dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_files" android:contentDescription="File Manager" android:background="@drawable/z3_nav_state" android:focusable="true"/>
+<ImageButton android:id="@+id/z3_nav_settings" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_settings" android:contentDescription="Settings" android:background="@drawable/z3_nav_state"/>
+<ImageButton android:id="@+id/z3_nav_about" android:visibility="gone" android:layout_width="match_parent" android:layout_height="36dp" android:padding="5dp" android:scaleType="centerInside" android:src="@drawable/z3_ic_about" android:contentDescription="About" android:background="@drawable/z3_nav_state"/></LinearLayout></ScrollView>
+    <ImageButton android:id="@+id/z3_toggle_sidebar" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:padding="6dp" android:background="@drawable/z3_glass" android:src="@drawable/z3_ic_toggle" android:contentDescription="@string/z3_toggle_sidebar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintBottom_toTopOf="@id/progress_layout"/>
     <!-- Holding most of the dynamic content -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_margin="7dp"
-        app:layout_constraintStart_toEndOf="@id/z3_nav" app:layout_goneMarginStart="38dp"
+        app:layout_constraintStart_toEndOf="@id/z3_nav" app:layout_goneMarginStart="48dp"
         app:layout_constraintBottom_toTopOf="@id/progress_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_layout" />

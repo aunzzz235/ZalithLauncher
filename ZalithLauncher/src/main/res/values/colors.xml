@@ -39,4 +39,5 @@
     <color name="icon_color">#193B61</color>
 
     <color name="primary_text">#14283F</color>
+    <color name="z3_glass_surface">#CCE7ECF0</color>
 </resources>

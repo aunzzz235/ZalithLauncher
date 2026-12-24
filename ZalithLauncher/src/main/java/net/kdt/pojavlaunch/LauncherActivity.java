@@ -156,7 +156,8 @@ public class LauncherActivity extends BaseActivity {
     private final java.util.WeakHashMap<View, Integer> z3ControlAccent = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Integer> z3RippleAccent = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Integer> z3TonalShapes = new java.util.WeakHashMap<>();
-    private int z3PanelOpacity = 89;
+    private int z3PanelOpacity = com.movtery.zalithlauncher.ui.UiOpacityPolicy.alpha(com.movtery.zalithlauncher.ui.UiOpacityPolicy.DEFAULT_PERCENT);
+    private final java.util.WeakHashMap<android.widget.TextView, Integer> z3TextRoles = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<View, Integer> z3PlayAccent = new java.util.WeakHashMap<>();
     private final android.view.ViewTreeObserver.OnGlobalLayoutListener z3PanelLayoutListener = () -> {
         if (binding != null && !(getCurrentFragment() instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment)) {
@@ -405,6 +406,13 @@ public class LauncherActivity extends BaseActivity {
         if (!z3.getBoolean("z3_glass_v30_initialized", false)) {
             z3.edit().putBoolean("z3_glass_v30_initialized", true).apply();
         }
+        // One-time migration of the old default; never force subsequent user changes.
+        if (!z3.getBoolean("z3_opacity_80_initialized", false)) {
+            int old = AllSettings.getPageOpacity().getValue();
+            int migrated = com.movtery.zalithlauncher.ui.UiOpacityPolicy.migratedPercent(old);
+            if (old != migrated) AllSettings.getPageOpacity().put(migrated).save();
+            z3.edit().putBoolean("z3_opacity_80_initialized", true).apply();
+        }
         applyZ3Orientation();
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -567,6 +575,51 @@ public class LauncherActivity extends BaseActivity {
             }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
+    /** Quick access from a long-press on the Settings gear. Cancel restores original opacity. */
+    public void openZ3OpacityOptions() {
+        final int previous = AllSettings.getPageOpacity().getValue();
+        final int standard = com.movtery.zalithlauncher.ui.UiOpacityPolicy.DEFAULT_PERCENT;
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding = Math.round(20 * getResources().getDisplayMetrics().density);
+        panel.setPadding(padding, padding / 2, padding, padding / 2);
+        android.widget.TextView value = new android.widget.TextView(this);
+        value.setGravity(android.view.Gravity.CENTER);
+        value.setTextSize(18);
+        value.setText(previous + "%");
+        android.widget.SeekBar slider = new android.widget.SeekBar(this);
+        slider.setMax(100);
+        slider.setProgress(previous);
+        slider.setProgressTintList(ColorStateList.valueOf(z3Accent));
+        slider.setThumbTintList(ColorStateList.valueOf(z3Accent));
+        slider.setContentDescription(getString(R.string.z3_ui_opacity));
+        panel.addView(value);
+        panel.addView(slider, new android.widget.LinearLayout.LayoutParams(-1, Math.round(48 * getResources().getDisplayMetrics().density)));
+        android.widget.TextView hint = new android.widget.TextView(this);
+        hint.setText(R.string.z3_ui_opacity_desc);
+        panel.addView(hint);
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean user) {
+                value.setText(progress + "%");
+                setPageOpacity(progress);
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.z3_ui_opacity).setView(panel)
+            .setPositiveButton(android.R.string.ok, (d, w) -> AllSettings.getPageOpacity().put(slider.getProgress()).save())
+            .setNeutralButton(R.string.z3_ui_opacity_reset, (d, w) -> AllSettings.getPageOpacity().put(standard).save())
+            .setNegativeButton(android.R.string.cancel, null).create();
+        dialog.setOnDismissListener(d -> {
+            int saved = AllSettings.getPageOpacity().getValue();
+            setPageOpacity(saved);
+            android.widget.SeekBar settingsSlider = findViewById(R.id.pageOpacity);
+            if (settingsSlider != null && settingsSlider.getProgress() != saved) settingsSlider.setProgress(saved);
+        });
+        dialog.show();
+    }
+
     private void installZ3Navigation() {
         android.content.SharedPreferences prefs = getSharedPreferences("z3_ui", MODE_PRIVATE);
         View rail = findViewById(R.id.z3_nav);
@@ -618,7 +671,7 @@ public class LauncherActivity extends BaseActivity {
         findViewById(R.id.z3_nav).setVisibility(!login && getSharedPreferences("z3_ui", MODE_PRIVATE).getBoolean("sidebar_visible", false) ? View.VISIBLE : View.GONE);
         applyZ3Orientation();
         boolean home = page == null || page instanceof MainMenuFragment;
-        binding.topLayout.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        binding.appTitleText.setTextColor(z3Colors.text);
         String title = home ? "Z3 Launcher" : page.getClass().getSimpleName().replace("Fragment", "").replaceAll("([a-z])([A-Z])", "$1 $2");
         if (home) {
             android.text.SpannableString brand = new android.text.SpannableString("Z3 Launcher");
@@ -658,6 +711,7 @@ public class LauncherActivity extends BaseActivity {
         mSettingsButtonWrapper.setOnTypeChangeListener(type -> ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse));
         binding.downloadButton.setOnClickListener(v -> openZ3Page(DownloadFragment.class, DownloadFragment.TAG, null));
         binding.settingButton.setOnClickListener(v -> openZ3Page(SettingsFragment.class, SettingsFragment.TAG, null));
+        binding.settingButton.setOnLongClickListener(v -> { openZ3OpacityOptions(); return true; });
         updateZ3PageStyle(getCurrentFragment());
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
@@ -854,13 +908,16 @@ public class LauncherActivity extends BaseActivity {
         if (binding == null || isDestroyed()) return;
         int mode = getSharedPreferences("z3_ui", MODE_PRIVATE).getInt("color_mode", 1);
         int fixed = mode == 2 ? 0xFFBE9BFF : mode == 3 ? 0xFF79D8A9 : mode == 4 ? 0xFFFF9DB7 : 0xFF65B8FF;
-        z3Colors = mode == 1 ? wallpaperColors() : WallpaperColorPolicy.fixed(fixed);
+        WallpaperColorPolicy.Theme baseColors = mode == 1 ? wallpaperColors() : WallpaperColorPolicy.fixed(fixed);
+        boolean light = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_NO;
+        z3Colors = light ? WallpaperColorPolicy.light(baseColors) : baseColors;
         z3Accent = z3Colors.accent;
         z3PanelColor = z3Colors.panel;
-        binding.appTitleText.setTextColor(0xFFFFFFFF);
+        binding.appTitleText.setTextColor(z3Colors.text);
         updateZ3PageStyle(getCurrentFragment());
         for (int id : new int[]{R.id.download_button, R.id.setting_button, R.id.z3_header_home, R.id.z3_header_back}) {
-            ((android.widget.ImageButton)findViewById(id)).setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
+            ((android.widget.ImageButton)findViewById(id)).setImageTintList(ColorStateList.valueOf(z3Colors.accent));
         }
         setPageOpacity(AllSettings.getPageOpacity().getValue());
     }
@@ -1032,6 +1089,39 @@ public class LauncherActivity extends BaseActivity {
         z3ControlAccent.put(view, z3Accent);
     }
 
+    private void applyZ3ContentColors(View view) {
+        int id = view.getId();
+        // The rail and toggle have vector icons with baked-in blue. Explicit tint follows every wallpaper.
+        if (view instanceof android.widget.ImageView &&
+                (isZ3NavigationButton(id) || id == R.id.z3_toggle_sidebar ||
+                id == R.id.z3_account_chevron || id == R.id.z3_version_chevron ||
+                id == R.id.manager_profile_button || id == R.id.z3_home_more ||
+                id == R.id.download_button || id == R.id.setting_button)) {
+            android.widget.ImageView image = (android.widget.ImageView) view;
+            ColorStateList tint = image.getImageTintList();
+            if (tint == null || tint.getDefaultColor() != z3Accent) image.setImageTintList(ColorStateList.valueOf(z3Accent));
+        }
+        if (view instanceof android.widget.TextView) {
+            android.widget.TextView text = (android.widget.TextView) view;
+            Integer role = z3TextRoles.get(text);
+            if (role == null) {
+                int original = text.getCurrentTextColor();
+                if (id == R.id.user_name || id == R.id.version_name || id == R.id.play_button ||
+                    original == 0xFFE6F0FF || original == 0xFFF2F7FF) role = 1;
+                else if (id == R.id.account_type || id == R.id.version_info ||
+                    original == 0xFF9DB6D7 || original == 0xFFAFC3DE) role = 2;
+                else role = 0;
+                z3TextRoles.put(text, role);
+            }
+            if (role > 0) {
+                int color = role == 1 ? z3Colors.text : z3Colors.secondary;
+                if (text.getCurrentTextColor() != color) text.setTextColor(color);
+            }
+        }
+    }
+
+    public void applyZ3Appearance(View view) { styleZ3Panels(view, z3PanelOpacity); }
+
     private void styleZ3Panels(View view, int opacity) {
         if (view == null || view.getVisibility() == View.GONE) return;
         android.graphics.drawable.Drawable bg = view.getBackground();
@@ -1064,6 +1154,7 @@ public class LauncherActivity extends BaseActivity {
             styleZ3PanelDrawable(bg.mutate(), opacity, view instanceof android.view.ViewGroup);
         }
         applyZ3ControlColors(view);
+        applyZ3ContentColors(view);
         if (view instanceof android.view.ViewGroup) {
             android.view.ViewGroup group = (android.view.ViewGroup)view;
             for (int n=0; n<group.getChildCount(); n++) styleZ3Panels(group.getChildAt(n), opacity);

@@ -4,14 +4,16 @@ package com.movtery.zalithlauncher.ui;
 public final class WallpaperColorPolicy {
     private WallpaperColorPolicy() {}
     public static final class Theme {
-        public final int accent, panel, active, outline, playStart, playEnd;
-        private Theme(int accent, int panel, int active, int outline, int playStart, int playEnd) {
+        public final int accent, panel, active, outline, playStart, playEnd, text, secondary;
+        private Theme(int accent, int panel, int active, int outline, int playStart, int playEnd, int text, int secondary) {
             this.accent = accent;
             this.panel = panel;
             this.active = active;
             this.outline = outline;
             this.playStart = playStart;
             this.playEnd = playEnd;
+            this.text = text;
+            this.secondary = secondary;
         }
     }
 
@@ -60,7 +62,17 @@ public final class WallpaperColorPolicy {
 
     private static Theme tones(double hue, double saturation, int accent) {
         return new Theme(accent, rgb(hue, saturation * .52, .20), rgb(hue, saturation * .86, .29),
-            rgb(hue, saturation * .75, .52), rgb(hue, saturation, .27), rgb(hue, saturation * .85, .22));
+            rgb(hue, saturation * .75, .52), rgb(hue, saturation, .27), rgb(hue, saturation * .85, .22), 0xFFF2F5FA, 0xFFBDCAD8);
+    }
+
+    /** Convert the same wallpaper hue to light surfaces with dark, readable content. */
+    public static Theme light(Theme dark) {
+        double[] hsl = hsl(dark.accent);
+        double hue = hsl[0], sat = hsl[1] < .12 ? 0 : .56;
+        return new Theme(rgb(hue, sat, .26), rgb(hue, sat * .38, .91),
+            rgb(hue, sat * .72, .82), rgb(hue, sat * .65, .49),
+            rgb(hue, sat * .76, .84), rgb(hue, sat * .64, .77),
+            rgb(hue, sat * .25, .12), rgb(hue, sat * .32, .24));
     }
 
     private static double[] hsl(int c) {

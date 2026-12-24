@@ -137,14 +137,26 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             ""
         )
 
-        ListSettingsWrapper(
-            context,
-            AllSettings.launcherTheme,
-            binding.launcherThemeLayout,
-            binding.launcherThemeTitle,
-            binding.launcherThemeValue,
-            R.array.launcher_theme_names, R.array.launcher_theme_values
-        ).setRequiresReboot()
+        // Keep the theme labels and values aligned, and apply immediately instead of
+        // leaving a light theme label on a dark instance until the next process restart.
+        val themeNames = resources.getStringArray(R.array.launcher_theme_names)
+        val themeValues = resources.getStringArray(R.array.launcher_theme_values)
+        binding.launcherThemeValue.text = themeNames[themeValues.indexOf(AllSettings.launcherTheme.getValue()).coerceAtLeast(0)]
+        binding.launcherThemeLayout.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(context)
+                .setTitle(R.string.setting_launcher_theme)
+                .setSingleChoiceItems(themeNames, themeValues.indexOf(AllSettings.launcherTheme.getValue())) { dialog, which ->
+                    val value = themeValues[which]
+                    AllSettings.launcherTheme.put(value).save()
+                    binding.launcherThemeValue.text = themeNames[which]
+                    dialog.dismiss()
+                    androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(when (value) {
+                        "light" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                        "dark" -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+                        else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                    })
+                }.setNegativeButton(android.R.string.cancel, null).show()
+        }
 
         BaseSettingsWrapper(
             context,

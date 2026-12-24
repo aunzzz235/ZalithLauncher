@@ -93,8 +93,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding = FragmentLauncherBinding.inflate(getLayoutInflater());
         accountViewWrapper = new AccountViewWrapper(this, binding.viewAccount);
         accountViewWrapper.refreshAccountInfo();
-        binding.viewAccount.userName.setTextColor(0xFFE6F0FF);
-        binding.viewAccount.accountType.setTextColor(0xFF9DB6D7);
+        binding.viewAccount.userName.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary_text));
+        binding.viewAccount.accountType.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.black_or_white));
         return binding.getRoot();
     }
 
@@ -138,6 +138,8 @@ public class MainMenuFragment extends FragmentWithAnim {
                     tile.setOnClickListener(item -> { dialog.dismiss(); actions[index].performClick(); });
                 }
             }
+            if (context instanceof net.kdt.pojavlaunch.LauncherActivity)
+                ((net.kdt.pojavlaunch.LauncherActivity) context).applyZ3Appearance(panel);
             dialog.show();
         });
         binding.z3SmartTools.setOnClickListener(v -> {

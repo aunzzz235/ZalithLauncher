@@ -36,4 +36,5 @@
     <color name="icon_color">#B7D7F5</color>
 
     <color name="primary_text">#EAF3FF</color>
+    <color name="z3_glass_surface">#CC223044</color>
 </resources>

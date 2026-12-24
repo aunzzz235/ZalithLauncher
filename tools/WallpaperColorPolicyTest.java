@@ -15,6 +15,8 @@ public final class WallpaperColorPolicyTest {
         double v = c / 255.0;
         return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
     }
+    private static double luminance(int c) { return .2126 * linear(r(c)) + .7152 * linear(g(c)) + .0722 * linear(b(c)); }
+    private static double contrast(int a, int b) { double x = luminance(a), y = luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
     private static double contrastWhite(int c) {
         return 1.05 / (.05 + .2126 * linear(r(c)) + .7152 * linear(g(c)) + .0722 * linear(b(c)));
     }
@@ -34,6 +36,9 @@ public final class WallpaperColorPolicyTest {
         for (int rr = 0; rr < 256; rr += 17) for (int gg = 0; gg < 256; gg += 17) for (int bb = 0; bb < 256; bb += 17) {
             WallpaperColorPolicy.Theme t = WallpaperColorPolicy.fromPixels(new int[]{0xff000000 | rr << 16 | gg << 8 | bb});
             require(contrastWhite(t.panel) >= 4.5 && contrastWhite(t.playStart) >= 4.5 && contrastWhite(t.playEnd) >= 4.5, "white text contrast on opaque theme");
+            WallpaperColorPolicy.Theme light = WallpaperColorPolicy.light(t);
+            require(luminance(light.panel) > luminance(t.panel) && contrast(light.panel, light.text) >= 4.5 && contrast(light.playEnd, light.text) >= 4.5 && contrast(light.panel, light.accent) >= 4.5, "light mode bright surface and dark text");
+            require(contrast(t.panel, t.accent) >= 3.0, "dark mode accent");
         }
         System.out.println("PASS wallpaper color extraction, neutral and transparent images, manual modes, tonal contrast");
     }
