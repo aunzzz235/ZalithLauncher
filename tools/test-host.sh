@@ -16,6 +16,8 @@ javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/WallpaperColorPolicy.j
 java -cp "$out" WallpaperColorPolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/GlassStylePolicy.java" tools/GlassStylePolicyTest.java
 java -cp "$out" GlassStylePolicyTest
+javac -d "$out" "$base/java/com/movtery/zalithlauncher/feature/mod/modpack/install/LocalPackArchive.java" tools/LocalPackArchiveTest.java
+java -cp "$out" LocalPackArchiveTest
 glfw="$base/jni/glfw"
 cc -std=gnu11 -O2 -pthread -Wall -Wextra -I"$glfw" "$glfw/event_wait.c" \
     "$glfw/tests/event_wait_test.c" -lm -o "$out/event_wait_test"

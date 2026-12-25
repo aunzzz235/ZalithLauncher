@@ -69,7 +69,11 @@ class VersionAdapter(
             //版本无效时，不能设置版本，默认点击就会提示用户删除
             deleteVersion(version, context.getString(R.string.version_manager_delete_tip_invalid))
         }
-        radioButtonList.forEach { radioButton -> radioButton.isChecked = radioButton.tag.toString() == currentVersion }
+        radioButtonList.forEach { radioButton ->
+            val selected = radioButton.tag.toString() == currentVersion
+            radioButton.isChecked = selected
+            (radioButton.parent as? View)?.isSelected = selected
+        }
     }
 
     //删除版本前提示用户，如果版本无效，那么默认点击事件就是删除版本
@@ -126,6 +130,7 @@ class VersionAdapter(
                     radioButton.apply {
                         tag = versionPath
                         isChecked = currentVersion == versionPath
+                        root.isSelected = isChecked
                     }
                 )
 

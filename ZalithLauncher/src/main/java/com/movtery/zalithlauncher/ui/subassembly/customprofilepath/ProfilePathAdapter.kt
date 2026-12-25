@@ -85,7 +85,11 @@ class ProfilePathAdapter(
     private fun setPathId(id: String) {
         currentId = id
         setCurrentPathId(id)
-        radioButtonList.forEach { radioButton -> radioButton.isChecked = radioButton.tag.toString() == id }
+        radioButtonList.forEach { radioButton ->
+            val selected = radioButton.tag.toString() == id
+            radioButton.isChecked = selected
+            (radioButton.parent as? View)?.isSelected = selected
+        }
     }
 
     inner class ViewHolder(val binding: ItemProfilePathBinding) :
@@ -97,6 +101,7 @@ class ProfilePathAdapter(
                     radioButton.apply {
                         tag = profileItem.id
                         isChecked = currentId == profileItem.id
+                        root.isSelected = isChecked
                     }
                 )
                 title.text = profileItem.title

@@ -45,42 +45,6 @@ import org.greenrobot.eventbus.ThreadMode;
 public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
-    private final androidx.activity.result.ActivityResultLauncher<String[]> rawPackPicker =
-            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri == null || !isAdded()) return;
-                Version target = VersionsManager.INSTANCE.getCurrentVersion();
-                if (target == null || !target.isValid() || !target.isIsolation() || isTaskRunning()) {
-                    Toast.makeText(requireContext(), R.string.z3_import_requires_instance, Toast.LENGTH_LONG).show();
-                    return;
-                }
-                android.app.Activity activity = requireActivity();
-                new androidx.appcompat.app.AlertDialog.Builder(activity)
-                        .setTitle(R.string.z3_import_zip)
-                        .setMessage(getString(R.string.z3_import_confirm, target.getVersionName()))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                            if (isTaskRunning()) return;
-                            binding.rawPackButton.setEnabled(false);
-                            binding.playButton.setEnabled(false);
-                            new Thread(() -> {
-                                String message;
-                                try {
-                                    int count = com.movtery.zalithlauncher.feature.mod.modpack.install.RawPackImporter.importInto(
-                                            activity.getContentResolver(), uri, target.getGameDir());
-                                    message = activity.getString(R.string.z3_import_complete, count);
-                                } catch (Exception error) {
-                                    message = activity.getString(R.string.z3_import_failed, error.getMessage());
-                                }
-                                final String result = message;
-                                activity.runOnUiThread(() -> {
-                                    if (!isAdded() || getView() == null) return;
-                                    binding.rawPackButton.setEnabled(true);
-                                    binding.playButton.setEnabled(true);
-                                    Toast.makeText(activity, result, Toast.LENGTH_LONG).show();
-                                });
-                            }, "Z3 ZIP import").start();
-                        }).show();
-            });
     private AccountViewWrapper accountViewWrapper;
 
     public MainMenuFragment() {
@@ -110,7 +74,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.playButton.setTranslationZ(0);
         binding.z3HomeMore.setOnClickListener(v -> {
             final android.view.View[] actions = {binding.z3Downloads, binding.z3Mods, binding.z3Packs, binding.z3Resources, binding.z3Shaders, binding.z3Worlds, binding.rawPackButton, binding.installJarButton, binding.openMainDirButton, binding.shareLogsButton, binding.z3SmartTools, binding.customControlButton, binding.aboutButton};
-            String[] labels = {"Downloads", "Mods", "Modpacks", "Resource packs", "Shaders", "Worlds", "Import ZIP", "Run JAR installer", "File manager", "Share logs", "Smart Tools", "Controls", "About"};
+            String[] labels = {"Downloads", "Mods", "Modpacks", "Resource packs", "Shaders", "Worlds", "Import", "Run JAR installer", "File manager", "Share logs", "Smart Tools", "Controls", "About", "Export"};
             android.content.Context context = requireActivity();
             float density = context.getResources().getDisplayMetrics().density;
             android.widget.ScrollView scroll = new android.widget.ScrollView(context);
@@ -135,7 +99,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                     android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0, (int)(42*density), 1f);
                     lp.setMargins((int)(4*density), (int)(4*density), (int)(4*density), (int)(4*density));
                     row.addView(tile, lp);
-                    tile.setOnClickListener(item -> { dialog.dismiss(); actions[index].performClick(); });
+                    tile.setOnClickListener(item -> { dialog.dismiss(); if (index < actions.length) actions[index].performClick(); else if (context instanceof net.kdt.pojavlaunch.LauncherActivity) ((net.kdt.pojavlaunch.LauncherActivity)context).exportZ3Pack(); });
                 }
             }
             if (context instanceof net.kdt.pojavlaunch.LauncherActivity)
@@ -153,7 +117,8 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.z3Worlds.setOnClickListener(v -> openDownloads(3));
         binding.z3Shaders.setOnClickListener(v -> openDownloads(4));
         binding.rawPackButton.setOnClickListener(v -> {
-            if (!isTaskRunning()) rawPackPicker.launch(new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+            if (requireActivity() instanceof net.kdt.pojavlaunch.LauncherActivity)
+                ((net.kdt.pojavlaunch.LauncherActivity)requireActivity()).importZ3Pack();
         });
         binding.openMainDirButton.setOnClickListener(v -> {
             Bundle bundle = new Bundle();

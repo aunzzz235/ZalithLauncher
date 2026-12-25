@@ -51,6 +51,7 @@ import com.movtery.zalithlauncher.feature.background.BackgroundType;
 import com.movtery.zalithlauncher.feature.download.item.ModLoaderWrapper;
 import com.movtery.zalithlauncher.feature.log.Logging;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.InstallExtra;
+import com.movtery.zalithlauncher.feature.mod.modpack.install.LocalPackArchive;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.InstallLocalModPack;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.ModPackInfo;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.ModPackUtils;
@@ -148,13 +149,17 @@ public class LauncherActivity extends BaseActivity {
 
     private ActivityResultLauncher<String[]> z3ImportPicker;
     private ActivityResultLauncher<String> z3ExportPicker;
+    private ActivityResultLauncher<String[]> z3ResourcePicker;
+    private String z3ImportPart;
     private Version z3ExportVersion;
-    private String[] z3ExportParts;
+    private String[] z3ExportParts, z3ExportMods;
+    private boolean z3ExportMrpack, z3PackBusy;
     private WallpaperColorPolicy.Theme z3Colors = WallpaperColorPolicy.fixed(0xFF65B8FF);
     private int z3Accent = z3Colors.accent;
     private int z3PanelColor = z3Colors.panel;
     private WeakReference<android.graphics.drawable.Drawable> z3SampledWallpaper = new WeakReference<>(null);
     private WallpaperColorPolicy.Theme z3WallpaperColors = z3Colors;
+    private final java.util.WeakHashMap<View, Integer> z3ListAccent = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<View, Integer> z3NavAccent = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<View, Integer> z3ControlAccent = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<android.graphics.drawable.Drawable, Integer> z3RippleAccent = new java.util.WeakHashMap<>();
@@ -195,7 +200,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(LaunchGameEvent event) {
-        if (binding.progressLayout.hasProcesses()) {
+        if (z3PackBusy || binding.progressLayout.hasProcesses()) {
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
@@ -424,31 +429,76 @@ public class LauncherActivity extends BaseActivity {
         z3GlassBackdrop = new WallpaperGlassBackdrop(binding.backgroundView);
 
         z3ImportPicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-            if (uri == null) return;
+            if (uri == null || !beginPackWork("Reading ZIP / modpack")) return;
             new Thread(() -> {
+                File pack = null;
                 try {
-                    File pack = Z3PackFiles.copyImport(this, uri);
-                    runOnUiThread(() -> event(new InstallLocalModpackEvent(new InstallExtra(true, pack.getAbsolutePath()))));
+                    pack = Z3PackFiles.copyImport(this, uri);
+                    File archive = pack;
+                    ModPackInfo info = ModPackUtils.determineModpack(archive);
+                    if (info.getType() == ModPackUtils.ModPackEnum.CURSEFORGE) {
+                        archive.delete();
+                        runOnUiThread(() -> { endPackWork(); packMessage("CurseForge manifest imports remain disabled."); });
+                    } else if (info.getType() != ModPackUtils.ModPackEnum.UNKNOWN) {
+                        runOnUiThread(() -> {
+                            endPackWork();
+                            if (!isFinishing() && !isDestroyed()) event(new InstallLocalModpackEvent(new InstallExtra(true, archive.getAbsolutePath())));
+                            else archive.delete();
+                        });
+                    } else {
+                        java.util.Map<String,Integer> contents = LocalPackArchive.inspect(archive);
+                        runOnUiThread(() -> {
+                            endPackWork();
+                            if (!isFinishing() && !isDestroyed()) choosePackVersion(true, target -> showRawImport(archive, contents, target), () -> archive.delete());
+                            else archive.delete();
+                        });
+                    }
                 } catch (Exception ex) {
-                    runOnUiThread(() -> Toast.makeText(this, "Import: " + ex.getMessage(), Toast.LENGTH_LONG).show());
+                    if (pack != null) pack.delete();
+                    runOnUiThread(() -> { endPackWork(); packMessage("Import: " + ex.getMessage()); });
                 }
-            }, "Z3 import").start();
+            }, "Z3 inspect pack").start();
+        });
+        z3ResourcePicker = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
+            String part = z3ImportPart;
+            z3ImportPart = null;
+            if (part == null || uris == null || uris.isEmpty()) return;
+            choosePackVersion(true, target -> {
+                if (!beginPackWork("Importing " + part)) return;
+                new Thread(() -> {
+                    try {
+                        int[] count = Z3PackFiles.copyResources(this, uris, target.getGameDir(), part);
+                        runOnUiThread(() -> { endPackWork(); packMessage("Imported " + count[0] + " files, skipped " + count[1] + " existing."); });
+                    } catch (Exception ex) {
+                        runOnUiThread(() -> { endPackWork(); packMessage("Import: " + ex.getMessage()); });
+                    }
+                }, "Z3 import files").start();
+            }, () -> {});
         });
         z3ExportPicker = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
             Version version = z3ExportVersion;
-            String[] parts = z3ExportParts;
+            String[] parts = z3ExportParts, mods = z3ExportMods;
+            boolean mrpack = z3ExportMrpack;
             z3ExportVersion = null;
             z3ExportParts = null;
-            if (uri == null || version == null || parts == null) return;
+            z3ExportMods = null;
+            if (uri == null || version == null || parts == null || !beginPackWork("Exporting ZIP / modpack")) return;
             new Thread(() -> {
                 try {
-                    Z3PackFiles.exportPack(this, uri, version, parts);
-                    runOnUiThread(() -> Toast.makeText(this, "Modpack exported", Toast.LENGTH_LONG).show());
+                    int count = Z3PackFiles.exportPack(this, uri, version, parts, mrpack, mods);
+                    runOnUiThread(() -> { endPackWork(); packMessage("Exported " + count + " files."); });
                 } catch (Exception ex) {
-                    runOnUiThread(() -> Toast.makeText(this, "Export: " + ex.getMessage(), Toast.LENGTH_LONG).show());
+                    runOnUiThread(() -> { endPackWork(); packMessage("Export: " + ex.getMessage()); });
                 }
             }, "Z3 export").start();
         });
+        if (savedInstanceState != null) {
+            z3ImportPart = savedInstanceState.getString("z3_import_part");
+            z3ExportVersion = savedInstanceState.getParcelable("z3_export_version");
+            z3ExportParts = savedInstanceState.getStringArray("z3_export_parts");
+            z3ExportMods = savedInstanceState.getStringArray("z3_export_mods");
+            z3ExportMrpack = savedInstanceState.getBoolean("z3_export_mrpack");
+        }
         processFragment();
         processViews();
         binding.containerFragment.getViewTreeObserver().addOnGlobalLayoutListener(z3PanelLayoutListener);
@@ -521,30 +571,154 @@ public class LauncherActivity extends BaseActivity {
         ZHTools.swapFragmentWithAnim(current, page, tag, args);
     }
 
+    private void packMessage(String message) {
+        if (!isFinishing() && !isDestroyed()) Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private boolean beginPackWork(String label) {
+        if (z3PackBusy || ProgressKeeper.getTaskCount() != 0) { packMessage(getString(R.string.tasks_ongoing)); return false; }
+        z3PackBusy = true;
+        ProgressLayout.setProgress(ProgressLayout.INSTALL_RESOURCE, 0, R.string.z3_pack_status, label);
+        return true;
+    }
+
+    private void endPackWork() {
+        z3PackBusy = false;
+        ProgressLayout.clearProgress(ProgressLayout.INSTALL_RESOURCE);
+    }
+
+    private void choosePackVersion(boolean isolated, java.util.function.Consumer<Version> action, Runnable cancelled) {
+        java.util.List<Version> versions = new java.util.ArrayList<>();
+        for (Version v : VersionsManager.INSTANCE.getVersions())
+            if (v.isValid() && (!isolated || v.isIsolation())) versions.add(v);
+        if (versions.isEmpty()) {
+            packMessage(isolated ? "Install a version and enable Version Isolation before importing files." : "Install a game version first.");
+            cancelled.run(); return;
+        }
+        Version current = VersionsManager.INSTANCE.getCurrentVersion();
+        String[] names = new String[versions.size()];
+        int[] selected = {0};
+        for (int i=0; i<versions.size(); i++) {
+            Version v = versions.get(i);
+            names[i] = v.getVersionName() + (v.isIsolation() ? "" : " (shared game folder)");
+            if (current != null && v.getVersionPath().equals(current.getVersionPath())) selected[0] = i;
+        }
+        boolean[] confirmed = {false};
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(isolated ? "Select isolated destination version" : "Select source version")
+            .setSingleChoiceItems(names, selected[0], (d, i) -> selected[0] = i)
+            .setPositiveButton("Continue", (d, w) -> { confirmed[0] = true; action.accept(versions.get(selected[0])); })
+            .setNegativeButton(android.R.string.cancel, null).create();
+        dialog.setOnDismissListener(d -> { if (!confirmed[0]) cancelled.run(); });
+        dialog.show();
+    }
+
     public void importZ3Pack() {
-        if (ProgressKeeper.getTaskCount() != 0) { Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show(); return; }
-        z3ImportPicker.launch(new String[]{"*/*"});
+        if (z3PackBusy || ProgressKeeper.getTaskCount() != 0) { packMessage(getString(R.string.tasks_ongoing)); return; }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Import")
+            .setItems(new String[]{"Modpack / local ZIP (.zip, .mrpack)", "Mods (.jar)", "Resource packs (.zip)", "Shader packs (.zip)"}, (d, which) -> {
+                if (which == 0) z3ImportPicker.launch(new String[]{"*/*"});
+                else {
+                    z3ImportPart = new String[]{"mods", "resourcepacks", "shaderpacks"}[which-1];
+                    z3ResourcePicker.launch(new String[]{"*/*"});
+                }
+            }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void showRawImport(File archive, java.util.Map<String,Integer> contents, Version target) {
+        String[] parts = contents.keySet().toArray(new String[0]);
+        String[] labels = new String[parts.length];
+        boolean[] selected = new boolean[parts.length];
+        for (int i=0; i<parts.length; i++) {
+            labels[i] = parts[i] + " (" + contents.get(parts[i]) + " files)";
+            selected[i] = !parts[i].equals("options.txt") && !parts[i].equals("servers.dat");
+        }
+        boolean[] confirmed = {false};
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Import ZIP → " + target.getVersionName())
+            .setMultiChoiceItems(labels, selected, (d, i, checked) -> selected[i] = checked)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("Import · skip existing", (d, w) -> {
+                java.util.List<String> chosen = new java.util.ArrayList<>();
+                for (int i=0; i<parts.length; i++) if (selected[i]) chosen.add(parts[i]);
+                if (chosen.isEmpty() || !target.isValid() || !target.isIsolation() || !beginPackWork("Importing into " + target.getVersionName())) {
+                    packMessage("No content selected or destination unavailable."); return;
+                }
+                confirmed[0] = true;
+                new Thread(() -> {
+                    try {
+                        LocalPackArchive.Result result = LocalPackArchive.importInto(archive, target.getGameDir(), chosen);
+                        runOnUiThread(() -> { endPackWork(); packMessage("Imported " + result.imported + " files, skipped " + result.skipped + " existing."); });
+                    } catch (Exception ex) {
+                        runOnUiThread(() -> { endPackWork(); packMessage("Import: " + ex.getMessage()); });
+                    } finally { archive.delete(); }
+                }, "Z3 import ZIP").start();
+            }).create();
+        dialog.setOnDismissListener(d -> { if (!confirmed[0]) archive.delete(); });
+        dialog.show();
     }
 
     public void exportZ3Pack() {
-        Version selected = VersionsManager.INSTANCE.getCurrentVersion();
-        if (selected == null || selected.getVersionInfo() == null) {
-            Toast.makeText(this, "Select an installed version with version metadata first", Toast.LENGTH_LONG).show();
-            return;
-        }
-        String[] parts = {"mods", "config", "shaderpacks", "resourcepacks", "saves", "options.txt"};
-        boolean[] chosen = {true, false, true, true, false, false};
+        if (z3PackBusy || ProgressKeeper.getTaskCount() != 0) { packMessage(getString(R.string.tasks_ongoing)); return; }
+        choosePackVersion(false, target -> new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Export · " + target.getVersionName())
+            .setItems(new String[]{"Local ZIP (mods, resources, configs, etc.)", "Modrinth modpack (.mrpack)", "Selected mods only (.zip)"}, (d, which) -> {
+                if (which == 2) chooseModsToExport(target);
+                else choosePackParts(target, which == 1);
+            }).setNegativeButton(android.R.string.cancel, null).show(), () -> {});
+    }
+
+    private void choosePackParts(Version target, boolean mrpack) {
+        if (mrpack && target.getVersionInfo() == null) { packMessage("Version metadata is required for .mrpack; use local ZIP."); return; }
+        String[] parts = LocalPackArchive.PARTS.toArray(new String[0]);
+        boolean[] chosen = new boolean[parts.length];
+        for (int i=0; i<parts.length; i++) chosen[i] = java.util.Arrays.asList("mods","resourcepacks","shaderpacks","config","defaultconfigs").contains(parts[i]);
         new androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Export local modpack (.mrpack)")
+            .setTitle((mrpack ? "Modrinth .mrpack" : "Local ZIP") + " · " + target.getVersionName())
             .setMultiChoiceItems(parts, chosen, (d, i, checked) -> chosen[i] = checked)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton("Export", (d, which) -> {
-                java.util.ArrayList<String> selectedParts = new java.util.ArrayList<>();
-                for (int i = 0; i < parts.length; i++) if (chosen[i]) selectedParts.add(parts[i]);
-                z3ExportVersion = selected;
-                z3ExportParts = selectedParts.toArray(new String[0]);
-                z3ExportPicker.launch(selected.getVersionName() + ".mrpack");
+            .setPositiveButton("Export", (d, w) -> {
+                java.util.List<String> selected = new java.util.ArrayList<>();
+                for (int i=0; i<parts.length; i++) if (chosen[i]) selected.add(parts[i]);
+                if (selected.isEmpty()) { packMessage("Choose at least one folder."); return; }
+                launchPackExport(target, selected.toArray(new String[0]), mrpack, null);
             }).show();
+    }
+
+    private void chooseModsToExport(Version target) {
+        File[] mods = new File(target.getGameDir(), "mods").listFiles(file ->
+            file.isFile() && file.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.jar(\\.disabled)?$"));
+        if (mods == null || mods.length == 0) { packMessage("No mods found in this version."); return; }
+        java.util.Arrays.sort(mods, java.util.Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+        String[] names = new String[mods.length];
+        boolean[] selected = new boolean[mods.length];
+        for (int i=0; i<mods.length; i++) { names[i] = mods[i].getName(); selected[i] = true; }
+        new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Select mods")
+            .setMultiChoiceItems(names, selected, (d,i,checked) -> selected[i] = checked)
+            .setNegativeButton(android.R.string.cancel, null).setPositiveButton("Export ZIP", (d,w) -> {
+                java.util.List<String> files = new java.util.ArrayList<>();
+                for (int i=0; i<names.length; i++) if (selected[i]) files.add(names[i]);
+                if (files.isEmpty()) { packMessage("Select at least one mod."); return; }
+                launchPackExport(target, new String[]{"mods"}, false, files.toArray(new String[0]));
+            }).show();
+    }
+
+    private void launchPackExport(Version target, String[] parts, boolean mrpack, String[] mods) {
+        z3ExportVersion = target;
+        z3ExportParts = parts;
+        z3ExportMrpack = mrpack;
+        z3ExportMods = mods;
+        z3ExportPicker.launch(target.getVersionName() + (mods != null ? "-mods" : "-pack") + (mrpack ? ".mrpack" : ".zip"));
+    }
+
+    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putString("z3_import_part", z3ImportPart);
+        outState.putParcelable("z3_export_version", z3ExportVersion);
+        outState.putStringArray("z3_export_parts", z3ExportParts);
+        outState.putStringArray("z3_export_mods", z3ExportMods);
+        outState.putBoolean("z3_export_mrpack", z3ExportMrpack);
+        super.onSaveInstanceState(outState);
     }
 
     public void repairZ3Version() {
@@ -1179,10 +1353,40 @@ public class LauncherActivity extends BaseActivity {
         glass.setAlpha(opacity);
     }
 
+    private android.graphics.drawable.GradientDrawable adaptiveListSurface(boolean active) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(active ? z3Colors.active : z3Colors.panel);
+        float density = getResources().getDisplayMetrics().density;
+        shape.setCornerRadius(9 * density);
+        shape.setStroke(Math.max(1, Math.round(density)), z3Colors.outline);
+        return shape;
+    }
+
+    private void styleAdaptiveListItem(View view, int opacity) {
+        android.graphics.drawable.Drawable bg = view.getBackground();
+        int paletteKey = java.util.Objects.hash(z3Colors.panel, z3Colors.active, z3Colors.outline);
+        if (!java.util.Objects.equals(z3ListAccent.get(view), paletteKey) || !(bg instanceof android.graphics.drawable.StateListDrawable)) {
+            android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+            states.addState(new int[]{-android.R.attr.state_enabled}, adaptiveListSurface(false));
+            states.addState(new int[]{android.R.attr.state_pressed}, adaptiveListSurface(true));
+            states.addState(new int[]{android.R.attr.state_selected}, adaptiveListSurface(true));
+            states.addState(new int[]{android.R.attr.state_focused}, adaptiveListSurface(true));
+            states.addState(new int[]{}, adaptiveListSurface(false));
+            view.setBackgroundTintList(null);
+            view.setBackground(states);
+            z3ListAccent.put(view, paletteKey);
+            bg = states;
+        }
+        int alpha = GlassStylePolicy.contentPanelAlpha(opacity);
+        if (bg.getAlpha() != alpha) bg.setAlpha(alpha);
+    }
+
     private void styleZ3Panels(View view, int opacity) {
         if (view == null || view.getVisibility() == View.GONE) return;
         android.graphics.drawable.Drawable bg = view.getBackground();
-        if (isZ3NavigationButton(view.getId())) {
+        if ("z3_adaptive_item".equals(view.getTag())) {
+            styleAdaptiveListItem(view, opacity);
+        } else if (isZ3NavigationButton(view.getId())) {
             if (!java.util.Objects.equals(z3NavAccent.get(view), z3Accent) || !(bg instanceof android.graphics.drawable.StateListDrawable)) {
                 android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
                 states.addState(new int[]{android.R.attr.state_selected}, navigationHighlight());

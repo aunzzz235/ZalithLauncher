@@ -7,7 +7,8 @@
     android:layout_marginVertical="@dimen/_4sdp"
     android:padding="@dimen/_8sdp"
     android:background="@drawable/background_item"
-    app:ripple_for_constraint="true">
+    android:tag="z3_adaptive_item"
+    app:ripple_for_constraint="false">
 
     <RadioButton
         android:id="@+id/radio_button"
