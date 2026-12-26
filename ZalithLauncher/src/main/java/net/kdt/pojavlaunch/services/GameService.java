@@ -60,7 +60,8 @@ public class GameService extends Service {
                 .setContentText(getString(R.string.notification_game_runs))
                 .setContentIntent(contentIntent)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel,  getString(R.string.notification_terminate), pendingKillIntent)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.z3_notification_icon)
+                .setLargeIcon(android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.z3_logo))
                 .setSilent(true);
 
         Notification notification = notificationBuilder.build();

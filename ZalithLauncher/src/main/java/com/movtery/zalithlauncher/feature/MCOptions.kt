@@ -89,10 +89,16 @@ object MCOptions {
 
     /** Save a launch-time change without the file observer interleaving load and save. */
     @Synchronized
-    fun setAndSave(key: String, value: String) {
+    fun setAndSave(key: String, value: String): Boolean {
         load()
         set(key, value)
         save()
+        // A failed write must not silently start a mismatched renderer/backend.
+        return runCatching {
+            getOptionsFile().useLines { lines ->
+                lines.filter { it.startsWith("$key:") }.lastOrNull() == "$key:$value"
+            }
+        }.getOrDefault(false)
     }
 
     @Synchronized

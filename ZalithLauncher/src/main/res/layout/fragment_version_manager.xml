@@ -17,7 +17,7 @@
         android:layout_marginVertical="@dimen/_12sdp"
         android:layout_marginEnd="@dimen/_6sdp"
         android:layout_weight="1"
-        android:background="@drawable/background_card"
+        android:tag="z3_glass_panel" android:background="@drawable/background_card"
         android:padding="@dimen/_2sdp"
         android:fillViewport="true"
         tools:ignore="MissingConstraints">
@@ -218,7 +218,8 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/crash_report_icon"
                 app:layout_constraintTop_toBottomOf="@+id/logs_path" />
-            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_controls" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Controls" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/crash_report_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/crash_report_path"/>
+            <ImageView android:id="@+id/z3_controls_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_controls" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_controls" app:layout_constraintBottom_toBottomOf="@id/z3_controls"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_controls" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Controls" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_controls_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/crash_report_path"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -231,7 +232,7 @@
         android:layout_marginEnd="@dimen/_12sdp"
         android:layout_marginVertical="@dimen/_12sdp"
         android:layout_weight="1"
-        android:background="@drawable/background_card"
+        android:tag="z3_glass_panel" android:background="@drawable/background_card"
         android:padding="@dimen/_2sdp"
         android:fillViewport="true"
         tools:ignore="MissingConstraints">
@@ -346,9 +347,12 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/delete_version_icon"
                 app:layout_constraintTop_toBottomOf="@+id/z3_repair_version" />
-            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_import_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Import Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/version_copy"/>
-            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_export_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Export Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_import_pack"/>
-            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_repair_version" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Repair Version" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/copy_version_icon" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_export_pack"/>
+            <ImageView android:id="@+id/z3_import_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_import" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_import_pack" app:layout_constraintBottom_toBottomOf="@id/z3_import_pack"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_import_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Import Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_import_pack_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/version_copy"/>
+            <ImageView android:id="@+id/z3_export_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_export" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_export_pack" app:layout_constraintBottom_toBottomOf="@id/z3_export_pack"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_export_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Export Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_export_pack_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_import_pack"/>
+            <ImageView android:id="@+id/z3_repair_version_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/ic_reset" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_repair_version" app:layout_constraintBottom_toBottomOf="@id/z3_repair_version"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_repair_version" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Repair Version" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_repair_version_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_export_pack"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

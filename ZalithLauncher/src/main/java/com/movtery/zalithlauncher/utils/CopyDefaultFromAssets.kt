@@ -9,25 +9,17 @@ import java.io.IOException
 class CopyDefaultFromAssets {
     companion object {
         @JvmStatic
+        @Synchronized
         @Throws(IOException::class)
         fun copyFromAssets(context: Context?) {
-            //默认控制布局
-            if (checkDirectoryEmpty(PathManager.DIR_CTRLMAP_PATH)) {
+            if (context == null) return
+            // A clean install gets exactly one stock layout, default.json.
+            // Do not re-import the same preset on the next startup, or overwrite user layouts.
+            if (ControlPresetPolicy.shouldInstallDefault(File(PathManager.DIR_CTRLMAP_PATH))) {
                 Tools.copyAssetFile(context, "default.json", PathManager.DIR_CTRLMAP_PATH, false)
-            } else if (context != null) {
-                // Add the new preset once, without overwriting existing layouts or the selected default.
-                val prefs = context.getSharedPreferences("z3_ui", Context.MODE_PRIVATE)
-                if (!prefs.getBoolean("z3_control_preset_v1", false)) {
-                    Tools.copyAssetFile(context, "Z3 Control.json", PathManager.DIR_CTRLMAP_PATH, false)
-                    prefs.edit().putBoolean("z3_control_preset_v1", true).apply()
-                }
             }
-        }
-
-        private fun checkDirectoryEmpty(dir: String?): Boolean {
-            val controlDir = dir?.let { File(it) }
-            val files = controlDir?.listFiles()
-            return files?.isEmpty() ?: true
+            context.getSharedPreferences("z3_ui", Context.MODE_PRIVATE).edit()
+                .putBoolean("z3_control_preset_v1", true).apply()
         }
     }
 }

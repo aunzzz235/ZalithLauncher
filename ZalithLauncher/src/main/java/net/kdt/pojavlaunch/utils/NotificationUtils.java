@@ -35,7 +35,8 @@ public class NotificationUtils {
         if(contentTitle != -1) notificationBuilder.setContentTitle(context.getString(contentTitle));
         if(contentText != -1) notificationBuilder.setContentText(context.getString(contentText));
         if(actionIntent != null) notificationBuilder.setContentIntent(pendingIntent);
-        notificationBuilder.setSmallIcon(R.mipmap.ic_launcher);
+        notificationBuilder.setSmallIcon(R.drawable.z3_notification_icon);
+        notificationBuilder.setLargeIcon(android.graphics.BitmapFactory.decodeResource(context.getResources(), R.drawable.z3_logo));
 
         notificationManager.notify(notificationId, notificationBuilder.build());
     }

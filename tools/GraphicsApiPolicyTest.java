@@ -19,6 +19,10 @@ public final class GraphicsApiPolicyTest {
         check("follow", "\"vulkan\"", false, "opengl", true);
         check("bad", "\"invalid\"", true, "opengl", true);
         if (!"\"opengl\"".equals(GraphicsApiPolicy.encode("opengl"))) throw new AssertionError("encoding");
-        System.out.println("PASS Graphics API policy, first launch, follow mode and unsupported Vulkan");
+        check(GraphicsApiPolicy.effectiveMode("follow", true), "\"vulkan\"", true, "opengl", true);
+        check(GraphicsApiPolicy.effectiveMode("first_opengl", true), "\"vulkan\"", true, "opengl", true);
+        check(GraphicsApiPolicy.effectiveMode("vulkan", true), "\"opengl\"", true, "vulkan", true);
+        check(GraphicsApiPolicy.effectiveMode("follow", false), "\"vulkan\"", true, "vulkan", false);
+        System.out.println("PASS Graphics API policy, first launch, follow mode, Iris and unsupported Vulkan");
     }
 }

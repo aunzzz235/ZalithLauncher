@@ -20,6 +20,11 @@ public final class GraphicsApiPolicy {
         return OPENGL.equals(value) || VULKAN.equals(value) ? value : null;
     }
 
+    /** Automatic modes use OpenGL when Iris is detected; an explicit Vulkan choice is respected. */
+    public static String effectiveMode(String mode, boolean hasIris) {
+        return hasIris && (FOLLOW.equals(mode) || FIRST_OPENGL.equals(mode)) ? OPENGL : mode;
+    }
+
     public static String resolve(String mode, String rawOption, boolean supportsVulkan) {
         String existing = parse(rawOption);
         String selected;

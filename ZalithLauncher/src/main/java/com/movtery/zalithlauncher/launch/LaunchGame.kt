@@ -136,7 +136,8 @@ class LaunchGame {
             if (profile.sdl) {
                 // Native Vulkan requires the SDL3 loader path, while OpenGL uses a compatible
                 // Android GL renderer. Never persist a temporary renderer substitution.
-                val mode = AllSettings.graphicsApi.getValue()
+                val requestedMode = AllSettings.graphicsApi.getValue()
+                val mode = GraphicsApiPolicy.effectiveMode(requestedMode, hasIris)
                 val rawBackend = MCOptions.get(GraphicsApiPolicy.OPTION)
                 val backend = GraphicsApiPolicy.resolve(
                     mode, rawBackend, Tools.checkVulkanSupport(activity.packageManager)
@@ -149,9 +150,11 @@ class LaunchGame {
                 }
                 val encoded = GraphicsApiPolicy.encode(backend)
                 if (GraphicsApiPolicy.shouldWrite(mode, rawBackend, backend)) {
-                    MCOptions.setAndSave(GraphicsApiPolicy.OPTION, encoded)
+                    if (!MCOptions.setAndSave(GraphicsApiPolicy.OPTION, encoded)) {
+                        throw IllegalStateException("Could not save the graphics API to options.txt. Check storage and try again.")
+                    }
                 }
-                Logger.appendToLog("Graphics API: $backend (mode=$mode, previous=$rawBackend, Iris=$hasIris)")
+                Logger.appendToLog("Graphics API: $backend (mode=$requestedMode, effective=$mode, previous=$rawBackend, Iris=$hasIris)")
                 if (hasIris && backend == GraphicsApiPolicy.VULKAN) {
                     Logger.appendToLog("Iris: if shaders are blank, select OpenGL in Video settings and restart the game.")
                 }

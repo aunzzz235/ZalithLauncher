@@ -10,6 +10,8 @@ javac -cp "$gson" -d "$out" \
 java -cp "$out:$gson" RuntimeProfileTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/launch/GraphicsApiPolicy.java" tools/GraphicsApiPolicyTest.java
 java -cp "$out" GraphicsApiPolicyTest
+javac -d "$out" "$base/java/com/movtery/zalithlauncher/utils/ControlPresetPolicy.java" tools/ControlPresetPolicyTest.java
+java -cp "$out" ControlPresetPolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/UiOpacityPolicy.java" tools/UiOpacityPolicyTest.java
 java -cp "$out" UiOpacityPolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/WallpaperColorPolicy.java" tools/WallpaperColorPolicyTest.java

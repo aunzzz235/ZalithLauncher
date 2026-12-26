@@ -18,7 +18,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearanceOverlay="@style/RoundedCornersImageView"
         app:strokeColor="@android:color/transparent"
-        tools:src="@mipmap/ic_launcher_foreground" />
+        tools:src="@drawable/z3_icon" />
 
     <LinearLayout
         android:id="@+id/platform_layout"

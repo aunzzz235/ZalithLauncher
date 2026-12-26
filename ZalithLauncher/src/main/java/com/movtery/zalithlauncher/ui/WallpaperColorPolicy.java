@@ -61,7 +61,7 @@ public final class WallpaperColorPolicy {
     }
 
     private static Theme tones(double hue, double saturation, int accent) {
-        return new Theme(accent, rgb(hue, saturation * .52, .20), rgb(hue, saturation * .86, .29),
+        return new Theme(accent, rgb(hue, saturation * .32, .20), rgb(hue, saturation * .86, .29),
             rgb(hue, saturation * .75, .52), rgb(hue, saturation, .27), rgb(hue, saturation * .85, .22), 0xFFF2F5FA, 0xFFBDCAD8);
     }
 

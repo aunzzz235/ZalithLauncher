@@ -24,6 +24,7 @@ public class PojavRendererInit {
         if(!isValidString(rendererName)) {
             System.out.println("PojavRendererInit: Failed to find Pojav renderer name! " +
                     "Renderer-specific initialization may not work properly");
+            return;
         }
         // NOTE: hardcoded gl4es libname
         if (rendererName.endsWith("libgl4es_114.so") || rendererName.endsWith("libng_gl4es.so")) {

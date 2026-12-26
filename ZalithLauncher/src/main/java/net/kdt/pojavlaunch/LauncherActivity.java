@@ -1329,7 +1329,7 @@ public class LauncherActivity extends BaseActivity {
 
     private boolean isGlassPanel(View view) {
         int id = view.getId();
-        if (id == R.id.z3_nav || id == R.id.z3_toggle_sidebar) return true;
+        if (id == R.id.z3_nav || id == R.id.z3_toggle_sidebar || "z3_glass_panel".equals(view.getTag())) return true;
         if (!isHomeControl(view)) return false;
         // Portrait has a shared version-card wrapper, unlike the landscape variant.
         if ((id == R.id.version || id == R.id.manager_profile_button) &&

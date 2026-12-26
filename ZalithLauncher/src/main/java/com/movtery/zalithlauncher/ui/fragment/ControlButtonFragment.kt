@@ -279,6 +279,7 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
 
         binding.operateView.apply {
             addFileButton.setContentDescription(getString(R.string.controls_import_control))
+            addFileButton.setImageResource(R.drawable.z3_ic_import)
             createFolderButton.setContentDescription(getString(R.string.controls_create_new))
 
             pasteButton.setVisibility(if (PasteFile.getInstance().pasteType != null) View.VISIBLE else View.GONE)
