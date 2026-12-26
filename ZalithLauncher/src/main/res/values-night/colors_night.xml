@@ -3,11 +3,11 @@
     <color name="black_or_white">#E9F1FF</color>
 
     <color name="background_app">#080F1C</color>
-    <color name="background_app_error">#431A1A</color>
+    <color name="background_app_error">#142130</color>
     <color name="background_overlay">#17253A</color>
     <color name="background_status_bar">#080F1C</color>
     <color name="background_menu_top">#0C1728</color>
-    <color name="background_menu_top_error">#E62E0909</color>
+    <color name="background_menu_top_error">#E61D3048</color>
     <color name="background_menu_element">#287EE5</color>
     <color name="background_ripple_effect">#DCDCDC</color>
 
@@ -21,9 +21,9 @@
 
     <color name="background_item">#EF19283D</color>
     <color name="background_item_selected">#F0264669</color>
-    <color name="background_item_disabled">#D8452828</color>
-    <color name="background_sponsor_intermediate">#80BD6C2D</color>
-    <color name="background_sponsor_advanced">#80B83C1F</color>
+    <color name="background_item_disabled">#D81B2D43</color>
+    <color name="background_sponsor_intermediate">#80354962</color>
+    <color name="background_sponsor_advanced">#80516D8B</color>
 
     <color name="edit_box_fill">#203149</color>
     <color name="edit_box_fill_selected">#294563</color>

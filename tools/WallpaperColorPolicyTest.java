@@ -26,7 +26,12 @@ public final class WallpaperColorPolicyTest {
         WallpaperColorPolicy.Theme green = WallpaperColorPolicy.fromPixels(mixed);
         require(g(green.accent) > r(green.accent) && g(green.playStart) > b(green.playStart), "green follows dominant color");
         WallpaperColorPolicy.Theme red = WallpaperColorPolicy.fromPixels(solid(0xffd43d36));
-        require(r(red.panel) > g(red.panel) && r(red.playEnd) > b(red.playEnd), "red tones");
+        require(r(red.accent) > g(red.accent), "red wallpaper keeps its accent");
+        require(b(red.panel) > r(red.panel) && b(red.playEnd) > r(red.playEnd), "warm surfaces remain slate-blue");
+        WallpaperColorPolicy.Theme lightRed = WallpaperColorPolicy.light(red);
+        require(b(lightRed.panel) > r(lightRed.panel), "warm light mode surfaces remain cool");
+        WallpaperColorPolicy.Theme brown = WallpaperColorPolicy.fromPixels(solid(0xff965738));
+        require(b(brown.panel) > r(brown.panel) && b(brown.active) > r(brown.active), "brown wallpaper does not create red cards");
         WallpaperColorPolicy.Theme purple = WallpaperColorPolicy.fromPixels(solid(0xff9b36d4));
         require(b(purple.accent) > g(purple.accent) && r(purple.playStart) > g(purple.playStart), "purple tones");
         WallpaperColorPolicy.Theme gray = WallpaperColorPolicy.fromPixels(solid(0xff777777));

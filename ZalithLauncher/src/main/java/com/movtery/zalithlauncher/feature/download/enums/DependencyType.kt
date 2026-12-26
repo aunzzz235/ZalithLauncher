@@ -30,9 +30,9 @@ enum class DependencyType(val curseforge: String?, val modrinth: String?, val co
      *
      * CurseForge: "5"
      * Modrinth: "incompatible"
-     * 颜色：0x4CEF5350（浅红色，Alpha 30%）
+     * 颜色：0x4C607D9B（蓝灰色，Alpha 30%）
      */
-    INCOMPATIBLE("5", "incompatible", 0x4CEF5350),
+    INCOMPATIBLE("5", "incompatible", 0x4C607D9B),
 
     /**
      * 嵌入式：这些依赖已经包含在项目内，用户不需要单独安装，它们是项目的一部分，用于确保项目正常运行

@@ -61,18 +61,25 @@ public final class WallpaperColorPolicy {
     }
 
     private static Theme tones(double hue, double saturation, int accent) {
-        return new Theme(accent, rgb(hue, saturation * .32, .20), rgb(hue, saturation * .86, .29),
-            rgb(hue, saturation * .75, .52), rgb(hue, saturation, .27), rgb(hue, saturation * .85, .22), 0xFFF2F5FA, 0xFFBDCAD8);
+        double surfaceHue = coolSurfaceHue(hue, saturation);
+        return new Theme(accent, rgb(surfaceHue, saturation * .32, .20), rgb(surfaceHue, saturation * .86, .29),
+            rgb(surfaceHue, saturation * .75, .52), rgb(surfaceHue, saturation, .27), rgb(surfaceHue, saturation * .85, .22), 0xFFF2F5FA, 0xFFBDCAD8);
     }
 
-    /** Convert the same wallpaper hue to light surfaces with dark, readable content. */
+    // A warm wallpaper can still drive the accent. Keep red/orange/brown card fills slate-blue.
+    private static double coolSurfaceHue(double hue, double saturation) {
+        return saturation > .01 && (hue < 55 || hue >= 330) ? 216 : hue;
+    }
+
+    /** Convert the wallpaper palette to light surfaces with dark, readable content. */
     public static Theme light(Theme dark) {
         double[] hsl = hsl(dark.accent);
         double hue = hsl[0], sat = hsl[1] < .12 ? 0 : .56;
-        return new Theme(rgb(hue, sat, .26), rgb(hue, sat * .38, .91),
-            rgb(hue, sat * .72, .82), rgb(hue, sat * .65, .49),
-            rgb(hue, sat * .76, .84), rgb(hue, sat * .64, .77),
-            rgb(hue, sat * .25, .12), rgb(hue, sat * .32, .24));
+        double surfaceHue = coolSurfaceHue(hue, sat);
+        return new Theme(rgb(hue, sat, .26), rgb(surfaceHue, sat * .38, .91),
+            rgb(surfaceHue, sat * .72, .82), rgb(surfaceHue, sat * .65, .49),
+            rgb(surfaceHue, sat * .76, .84), rgb(surfaceHue, sat * .64, .77),
+            rgb(surfaceHue, sat * .25, .12), rgb(surfaceHue, sat * .32, .24));
     }
 
     private static double[] hsl(int c) {

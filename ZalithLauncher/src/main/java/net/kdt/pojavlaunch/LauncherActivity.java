@@ -1277,7 +1277,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void applyZ3ContentColors(View view) {
         int id = view.getId();
-        // The rail and toggle have vector icons with baked-in blue. Explicit tint follows every wallpaper.
+        // Menu glyphs use the same neutral foreground as other actions in light/dark mode.
         if (view instanceof android.widget.ImageView &&
                 (isZ3NavigationButton(id) || id == R.id.z3_toggle_sidebar ||
                 id == R.id.z3_account_chevron || id == R.id.z3_version_chevron ||
@@ -1287,7 +1287,7 @@ public class LauncherActivity extends BaseActivity {
             ColorStateList tint = image.getImageTintList();
             // Floating header has no panel, so use a high-contrast neutral tint.
             int color = id == R.id.z3_header_home || id == R.id.z3_header_back || id == R.id.download_button || id == R.id.setting_button
-                ? 0xFFF7FAFF : z3Accent;
+                ? 0xFFF7FAFF : z3Colors.text;
             if (tint == null || tint.getDefaultColor() != color) image.setImageTintList(ColorStateList.valueOf(color));
         }
         if (view instanceof android.widget.TextView) {

@@ -16,6 +16,7 @@ javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/UiOpacityPolicy.java" 
 java -cp "$out" UiOpacityPolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/WallpaperColorPolicy.java" tools/WallpaperColorPolicyTest.java
 java -cp "$out" WallpaperColorPolicyTest
+python3 tools/test-ui-resources.py
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/ui/GlassStylePolicy.java" tools/GlassStylePolicyTest.java
 java -cp "$out" GlassStylePolicyTest
 javac -d "$out" "$base/java/com/movtery/zalithlauncher/feature/mod/modpack/install/LocalPackArchive.java" tools/LocalPackArchiveTest.java

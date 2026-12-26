@@ -98,7 +98,8 @@ public class ModDependenciesAdapter extends RecyclerView.Adapter<ModDependencies
                 mExtensionFuture = null;
             }
 
-            binding.getRoot().getBackground().setTint(infoItem.getDependencyType().getColor());
+            // Compatibility is shown by the dependency status label, not a red/orange card.
+            binding.getRoot().getBackground().setTintList(null);
 
             binding.sourceImageview.setImageDrawable(getPlatformIcon(infoItem.getPlatform()));
             binding.sourceTextview.setText(infoItem.getPlatform().getPName());

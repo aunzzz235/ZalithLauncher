@@ -48,8 +48,7 @@
                 android:layout_marginStart="@dimen/_16sdp"
                 app:layout_constraintBottom_toBottomOf="@+id/shortcuts_mods"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/shortcuts_mods"
-                app:srcCompat="@drawable/ic_profile_mods" />
+                app:layout_constraintTop_toTopOf="@+id/shortcuts_mods" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_mods" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/shortcuts_mods"
@@ -67,11 +66,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/game_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/game_path"
-                app:srcCompat="@drawable/ic_profile_folder" />
+                app:layout_constraintTop_toTopOf="@+id/game_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_folder" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/game_path"
@@ -89,11 +86,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/resource_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/resource_path"
-                app:srcCompat="@drawable/ic_profile_resource_pack" />
+                app:layout_constraintTop_toTopOf="@+id/resource_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_resource_pack" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/resource_path"
@@ -111,11 +106,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/world_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/world_path"
-                app:srcCompat="@drawable/ic_profile_saves" />
+                app:layout_constraintTop_toTopOf="@+id/world_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_saves" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/world_path"
@@ -133,13 +126,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="fitCenter"
-                android:scaleX="0.95"
-                android:scaleY="0.95"
                 app:layout_constraintBottom_toBottomOf="@+id/shader_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/shader_path"
-                app:srcCompat="@drawable/ic_profile_shader_pack" />
+                app:layout_constraintTop_toTopOf="@+id/shader_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_shader_pack" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/shader_path"
@@ -157,13 +146,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="fitCenter"
-                android:scaleX="0.95"
-                android:scaleY="0.95"
                 app:layout_constraintBottom_toBottomOf="@+id/screenshot_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/screenshot_path"
-                app:srcCompat="@drawable/ic_screenshot" />
+                app:layout_constraintTop_toTopOf="@+id/screenshot_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_screenshot" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/screenshot_path"
@@ -181,11 +166,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/logs_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/logs_path"
-                app:srcCompat="@drawable/ic_profile_logs" />
+                app:layout_constraintTop_toTopOf="@+id/logs_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_logs" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/logs_path"
@@ -205,8 +188,7 @@
                 android:layout_marginStart="@dimen/_16sdp"
                 app:layout_constraintBottom_toBottomOf="@+id/crash_report_path"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/crash_report_path"
-                app:srcCompat="@drawable/ic_profile_crash_report" />
+                app:layout_constraintTop_toTopOf="@+id/crash_report_path" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_profile_crash_report" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/crash_report_path"
@@ -218,7 +200,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/crash_report_icon"
                 app:layout_constraintTop_toBottomOf="@+id/logs_path" />
-            <ImageView android:id="@+id/z3_controls_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_controls" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_controls" app:layout_constraintBottom_toBottomOf="@id/z3_controls"/>
+            <ImageView android:id="@+id/z3_controls_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:importantForAccessibility="no" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/z3_ic_controls" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_controls" app:layout_constraintBottom_toBottomOf="@id/z3_controls"/>
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_controls" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Controls" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_controls_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/crash_report_path"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -261,11 +243,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/version_settings"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/version_settings"
-                app:srcCompat="@drawable/ic_setting" />
+                app:layout_constraintTop_toTopOf="@+id/version_settings" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_setting" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/version_settings"
@@ -283,11 +263,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/version_rename"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/version_rename"
-                app:srcCompat="@drawable/ic_edit" />
+                app:layout_constraintTop_toTopOf="@+id/version_rename" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_edit" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/version_rename"
@@ -305,13 +283,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
-                android:scaleX="0.86"
-                android:scaleY="0.86"
                 app:layout_constraintBottom_toBottomOf="@+id/version_copy"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/version_copy"
-                app:srcCompat="@drawable/ic_copy" />
+                app:layout_constraintTop_toTopOf="@+id/version_copy" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_copy" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/version_copy"
@@ -329,13 +303,9 @@
                 android:layout_width="@dimen/_32sdp"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginStart="@dimen/_16sdp"
-                android:scaleType="centerInside"
-                android:scaleX="0.9"
-                android:scaleY="0.9"
                 app:layout_constraintBottom_toBottomOf="@+id/version_delete"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/version_delete"
-                app:srcCompat="@drawable/ic_menu_delete_forever" />
+                app:layout_constraintTop_toTopOf="@+id/version_delete" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_menu_delete_forever" />
 
             <com.movtery.zalithlauncher.ui.view.AnimButton
                 android:id="@+id/version_delete"
@@ -347,11 +317,11 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/delete_version_icon"
                 app:layout_constraintTop_toBottomOf="@+id/z3_repair_version" />
-            <ImageView android:id="@+id/z3_import_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_import" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_import_pack" app:layout_constraintBottom_toBottomOf="@id/z3_import_pack"/>
+            <ImageView android:id="@+id/z3_import_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:importantForAccessibility="no" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/z3_ic_import" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_import_pack" app:layout_constraintBottom_toBottomOf="@id/z3_import_pack"/>
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_import_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Import Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_import_pack_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/version_copy"/>
-            <ImageView android:id="@+id/z3_export_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/z3_ic_export" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_export_pack" app:layout_constraintBottom_toBottomOf="@id/z3_export_pack"/>
+            <ImageView android:id="@+id/z3_export_pack_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:importantForAccessibility="no" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/z3_ic_export" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_export_pack" app:layout_constraintBottom_toBottomOf="@id/z3_export_pack"/>
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_export_pack" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Export Modpack" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_export_pack_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_import_pack"/>
-            <ImageView android:id="@+id/z3_repair_version_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:scaleType="centerInside" android:importantForAccessibility="no" app:srcCompat="@drawable/ic_reset" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_repair_version" app:layout_constraintBottom_toBottomOf="@id/z3_repair_version"/>
+            <ImageView android:id="@+id/z3_repair_version_glyph" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:layout_marginStart="@dimen/_16sdp" android:importantForAccessibility="no" android:scaleType="fitCenter" android:padding="@dimen/_4sdp" app:tint="@color/black_or_white" app:srcCompat="@drawable/ic_reset" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/z3_repair_version" app:layout_constraintBottom_toBottomOf="@id/z3_repair_version"/>
             <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/z3_repair_version" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Repair Version" android:layout_marginHorizontal="@dimen/padding_heavy" app:layout_constraintStart_toEndOf="@id/z3_repair_version_glyph" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/z3_export_pack"/>
             
         </androidx.constraintlayout.widget.ConstraintLayout>
